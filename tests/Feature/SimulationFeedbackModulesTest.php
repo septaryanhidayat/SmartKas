@@ -20,6 +20,7 @@ use App\Models\Invoice;
 use App\Models\JournalEntry;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\StudentSavingsTransaction;
 use App\Models\TpaBilling;
 use App\Models\Unit;
 use App\Models\User;
@@ -818,4 +819,41 @@ it('integrates multi-category per-student billing with auto-nominal, combined in
 
     // Consolidated Balance Sheet stays 100% balanced
     expect(app(AccountingReportService::class)->getBalanceSheet(null, Carbon::today())['is_balanced'])->toBeTrue();
+});
+
+it('imports legacy student savings cleanly and idempotently from an SQL dump file without requiring a second live database', function () {
+    $student = Student::withoutGlobalScope('unit_scope')->firstOrFail();
+    $cashBefore = (int) CashAccount::withoutGlobalScope('unit_scope')->sum('current_balance');
+
+    $tmpSql = tempnam(sys_get_temp_dir(), 'legacy_arsi_').'.sql';
+    $sql = <<<SQL
+INSERT INTO `spa_students` (`student_id`, `student_name`, `student_number`) VALUES
+(9901, 'Test Siswa Dump', '{$student->nis}');
+
+INSERT INTO `spa_payments` (`payment_id`, `payment_method`, `payment_channel`) VALUES
+(8801, 'TN', 'Tunai');
+
+INSERT INTO `spa_savings` (`unit_id`, `saving_id`, `student_id`, `payment_id`, `reference`, `depositor`, `description`, `amount_total`, `amount_current`, `amount_end`, `category`, `note`, `created_at`) VALUES
+(2, 7701, 9901, 8801, 'CR-TEST-SQL-001', 'Wali Test, A.Md', 'Setoran Awal, Test (SQL)', 250000, 0, 250000, 'CR', 'Migrasi test SQL', '2025-05-10 09:00:00');
+SQL;
+    file_put_contents($tmpSql, $sql);
+
+    try {
+        $this->artisan('smartkas:import-legacy-savings', ['--source-file' => $tmpSql])
+            ->assertExitCode(0);
+
+        expect((int) $student->fresh()->savings_balance)->toBe(250000)
+            ->and(StudentSavingsTransaction::withoutGlobalScope('unit_scope')->where('reference_number', 'CR-TEST-SQL-001')->exists())->toBeTrue()
+            ->and((int) CashAccount::withoutGlobalScope('unit_scope')->sum('current_balance'))->toBe($cashBefore + 250000)
+            ->and(app(AccountingReportService::class)->getBalanceSheet(null, Carbon::today())['is_balanced'])->toBeTrue();
+
+        // Second run must be idempotent
+        $this->artisan('smartkas:import-legacy-savings', ['--source-file' => $tmpSql])
+            ->assertExitCode(0);
+
+        expect((int) $student->fresh()->savings_balance)->toBe(250000)
+            ->and((int) CashAccount::withoutGlobalScope('unit_scope')->sum('current_balance'))->toBe($cashBefore + 250000);
+    } finally {
+        @unlink($tmpSql);
+    }
 });
