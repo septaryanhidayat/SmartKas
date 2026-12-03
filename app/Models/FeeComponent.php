@@ -19,6 +19,7 @@ class FeeComponent extends Model
     protected $fillable = [
         'unit_id',
         'academic_year_id',
+        'fee_category_id',
         'code',
         'name',
         'billing_type',
@@ -38,6 +39,11 @@ class FeeComponent extends Model
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function feeCategory(): BelongsTo
+    {
+        return $this->belongsTo(FeeCategory::class)->withTrashed();
     }
 
     public function invoices(): HasMany

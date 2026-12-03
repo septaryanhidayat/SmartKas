@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\CashAccountType;
 use App\Enums\UnitCode;
 use App\Enums\UserRole;
+use App\Models\CashAccount;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\AppSettingService;
@@ -23,7 +25,7 @@ class SettingController extends Controller
     public function index(Request $request, AppSettingService $settingService): View
     {
         $activeTab = (string) $request->query('tab', 'general');
-        if (! in_array($activeTab, ['general', 'invoice', 'appearance', 'units', 'users'], true)) {
+        if (! in_array($activeTab, ['general', 'invoice', 'banks', 'appearance', 'units', 'users'], true)) {
             $activeTab = 'general';
         }
 
@@ -36,6 +38,12 @@ class SettingController extends Controller
         $schoolUnits = $units->filter(fn (Unit $u) => $u->code !== UnitCode::YAYASAN);
         $users = User::with(['unit', 'roles'])->orderBy('id')->get();
         $roles = Role::orderBy('id')->get();
+        $cashAccounts = CashAccount::withoutGlobalScope('unit_scope')
+            ->with('unit')
+            ->orderBy('type')
+            ->orderBy('unit_id')
+            ->orderBy('id')
+            ->get();
 
         return view('settings.index', compact(
             'activeTab',
@@ -46,7 +54,8 @@ class SettingController extends Controller
             'units',
             'schoolUnits',
             'users',
-            'roles'
+            'roles',
+            'cashAccounts'
         ));
     }
 
@@ -122,9 +131,13 @@ class SettingController extends Controller
             'show_foundation_logo_on_pdf' => ['nullable', 'boolean'],
             'invoice_footer_note' => ['nullable', 'string', 'max:500'],
             'receipt_signer_title' => ['required', 'string', 'max:100'],
+            'invoice_header_title' => ['nullable', 'string', 'max:60'],
+            'invoice_bank_section_title' => ['nullable', 'string', 'max:80'],
+            'invoice_bank_display_mode' => ['nullable', Rule::in(['all_enabled', 'unit_and_central'])],
+            'invoice_accent_color' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $settingService->setMany([
+        $updates = [
             'invoice_prefix' => strtoupper($validated['invoice_prefix']),
             'receipt_prefix' => strtoupper($validated['receipt_prefix']),
             'default_due_day' => (string) $validated['default_due_day'],
@@ -132,15 +145,95 @@ class SettingController extends Controller
             'show_foundation_logo_on_pdf' => $request->boolean('show_foundation_logo_on_pdf') ? '1' : '0',
             'invoice_footer_note' => $validated['invoice_footer_note'] ?? '',
             'receipt_signer_title' => $validated['receipt_signer_title'],
-        ], 'invoice');
+        ];
+
+        // Preserve defaults if called from simplified payload while supporting all display checkboxes when submitted
+        if ($request->has('invoice_display_form')) {
+            $updates['invoice_header_title'] = $validated['invoice_header_title'] ?: 'INVOICE TAGIHAN';
+            $updates['invoice_bank_section_title'] = $validated['invoice_bank_section_title'] ?: 'Informasi Pembayaran Resmi';
+            $updates['invoice_bank_display_mode'] = $validated['invoice_bank_display_mode'] ?: 'all_enabled';
+            $updates['invoice_accent_color'] = $validated['invoice_accent_color'] ?: '#0B3B6F';
+            $updates['invoice_show_bank_info'] = $request->boolean('invoice_show_bank_info') ? '1' : '0';
+            $updates['invoice_show_discount_column'] = $request->boolean('invoice_show_discount_column') ? '1' : '0';
+            $updates['invoice_show_notes'] = $request->boolean('invoice_show_notes') ? '1' : '0';
+            $updates['invoice_show_signature'] = $request->boolean('invoice_show_signature') ? '1' : '0';
+        }
+
+        $settingService->setMany($updates, 'invoice');
 
         activity()
             ->causedBy(auth()->user())
-            ->log('Memperbarui pengaturan format invoice, kwitansi & kop PDF.');
+            ->log('Memperbarui pengaturan format & tampilan invoice, kwitansi & kop PDF.');
 
         return redirect()
             ->route('settings.index', ['tab' => 'invoice'])
-            ->with('success', 'Pengaturan invoice, kwitansi, dan tampilan kode transaksi berhasil disimpan.');
+            ->with('success', 'Pengaturan invoice, kwitansi, dan tampilan dokumen berhasil disimpan.');
+    }
+
+    public function storeCashAccount(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'type' => ['required', Rule::in(array_map(fn ($t) => $t->value, CashAccountType::cases()))],
+            'unit_id' => ['nullable', 'exists:units,id'],
+            'bank_name' => ['nullable', 'string', 'max:50'],
+            'account_number' => ['nullable', 'string', 'max:50'],
+            'account_holder' => ['nullable', 'string', 'max:150'],
+            'bank_branch' => ['nullable', 'string', 'max:100'],
+            'show_on_invoice' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $account = CashAccount::create([
+            'unit_id' => ! empty($validated['unit_id']) ? (int) $validated['unit_id'] : null,
+            'name' => trim($validated['name']),
+            'type' => CashAccountType::from($validated['type']),
+            'bank_name' => $validated['bank_name'] ?? null,
+            'account_number' => $validated['account_number'] ?? null,
+            'account_holder' => $validated['account_holder'] ?? app_setting('foundation_name'),
+            'bank_branch' => $validated['bank_branch'] ?? null,
+            'current_balance' => 0,
+            'show_on_invoice' => $request->boolean('show_on_invoice'),
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        activity()
+            ->causedBy(auth()->user())
+            ->performedOn($account)
+            ->log("Menambahkan rekening bank / akun kas baru: {$account->name}");
+
+        return redirect()
+            ->route('settings.index', ['tab' => 'banks'])
+            ->with('success', "Rekening \"{$account->name}\" berhasil ditambahkan dan siap digunakan di Invoice & Kasir.");
+    }
+
+    public function updateCashAccount(Request $request, CashAccount $cashAccount): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'unit_id' => ['nullable', 'exists:units,id'],
+            'bank_name' => ['nullable', 'string', 'max:50'],
+            'account_number' => ['nullable', 'string', 'max:50'],
+            'account_holder' => ['nullable', 'string', 'max:150'],
+            'bank_branch' => ['nullable', 'string', 'max:100'],
+            'show_on_invoice' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $cashAccount->update([
+            'unit_id' => ! empty($validated['unit_id']) ? (int) $validated['unit_id'] : null,
+            'name' => trim($validated['name']),
+            'bank_name' => $validated['bank_name'] ?? null,
+            'account_number' => $validated['account_number'] ?? null,
+            'account_holder' => $validated['account_holder'] ?? null,
+            'bank_branch' => $validated['bank_branch'] ?? null,
+            'show_on_invoice' => $request->boolean('show_on_invoice'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return redirect()
+            ->route('settings.index', ['tab' => 'banks'])
+            ->with('success', "Rekening \"{$cashAccount->name}\" berhasil diperbarui.");
     }
 
     public function updateAppearance(Request $request, AppSettingService $settingService): RedirectResponse

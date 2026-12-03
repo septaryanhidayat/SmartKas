@@ -9,6 +9,7 @@ use App\Enums\LedgerType;
 use App\Models\CashAccount;
 use App\Models\CashLedger;
 use App\Models\ExpenseRequest;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use DomainException;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\DB;
 class DisburseExpenseAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -90,6 +92,8 @@ class DisburseExpenseAction
                 'description' => "Pengeluaran Dana [{$request->request_number}]: {$request->title}",
                 'created_by' => $userId,
             ]);
+
+            $this->accountingService->postExpenseDisbursement($request, skipClosingCheck: true);
 
             return $request;
         });

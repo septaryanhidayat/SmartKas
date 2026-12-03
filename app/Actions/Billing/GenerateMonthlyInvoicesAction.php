@@ -12,6 +12,7 @@ use App\Models\FeeComponent;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Unit;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,8 @@ use Illuminate\Support\Facades\DB;
 class GenerateMonthlyInvoicesAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -108,10 +110,11 @@ class GenerateMonthlyInvoicesAction
                         ->count() + 1;
                     $invoiceNumber = sprintf('%s/%04d', $prefix, $sequence);
 
-                    Invoice::create([
+                    $invoice = Invoice::create([
                         'unit_id' => $unit->id,
                         'student_id' => $student->id,
                         'fee_component_id' => $component->id,
+                        'fee_category_id' => $component->fee_category_id,
                         'academic_year_id' => $academicYear->id,
                         'invoice_number' => $invoiceNumber,
                         'billing_month' => $month,
@@ -125,6 +128,8 @@ class GenerateMonthlyInvoicesAction
                         'notes' => "Tagihan {$component->name} Bulan {$month}/{$year}",
                         'created_by' => $creatorId,
                     ]);
+
+                    $this->accountingService->postInvoiceAccrual($invoice, skipClosingCheck: true);
 
                     $createdCount++;
                 }

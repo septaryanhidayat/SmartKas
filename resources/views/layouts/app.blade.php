@@ -111,12 +111,36 @@
                 <span>Tagihan Siswa</span>
             </a>
 
+            <a href="{{ route('general-bills.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('general-bills.*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('general-bills.*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                <span>Tagihan Bebas (Umum)</span>
+            </a>
+
             <a href="{{ route('payments.index') }}"
                class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('payments.index', 'payments.show') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
                 <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('payments.index', 'payments.show') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <span>Riwayat Kwitansi</span>
+            </a>
+
+            <a href="{{ route('savings.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('savings.*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('savings.*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+                <span>Tabungan Siswa</span>
+            </a>
+
+            <a href="{{ route('tpa.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('tpa.*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('tpa.*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Layanan &amp; Rekap TPA</span>
             </a>
 
             <a href="{{ route('students.index') }}"
@@ -127,9 +151,19 @@
                 <span>Data Siswa &amp; Kelas</span>
             </a>
 
+            @if(auth()->user()->can('manage-categories') || auth()->user()->can('manage-settings'))
+                <a href="{{ route('categories.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('categories.*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('categories.*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                    <span>Kategori &amp; Tarif Biaya</span>
+                </a>
+            @endif
+
             <!-- SECTION: PENGELUARAN & ANGGARAN -->
             <div class="pt-4 pb-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-3">
-                Pengeluaran &amp; Anggaran
+                Pengeluaran &amp; Kas
             </div>
 
             <a href="{{ route('expenses.index') }}"
@@ -140,9 +174,25 @@
                 <span>Pengajuan Belanja &amp; Kas</span>
             </a>
 
-            <!-- SECTION: LAPORAN KEUANGAN -->
+            <a href="{{ route('accounting.petty-cash') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.petty-cash*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.petty-cash*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <span>Kas Kecil (Petty Cash)</span>
+            </a>
+
+            <a href="{{ route('accounting.cash-transactions') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.cash-transactions*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.cash-transactions*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                </svg>
+                <span>Kas Non-Siswa &amp; Mutasi</span>
+            </a>
+
+            <!-- SECTION: LAPORAN & AKUNTANSI KEUANGAN -->
             <div class="pt-4 pb-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-3">
-                Laporan &amp; Konsolidasi
+                Akuntansi &amp; Laporan
             </div>
 
             <a href="{{ route('reports.cash-ledger') }}"
@@ -151,6 +201,30 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                 </svg>
                 <span>Buku Kas Umum (BKU)</span>
+            </a>
+
+            <a href="{{ route('accounting.general-ledger') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.general-ledger*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.general-ledger*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <span>Buku Besar (Ledger)</span>
+            </a>
+
+            <a href="{{ route('accounting.balance-sheet') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.balance-sheet*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.balance-sheet*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+                </svg>
+                <span>Neraca &amp; Neraca Saldo</span>
+            </a>
+
+            <a href="{{ route('accounting.receivables') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.receivables*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.receivables*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Buku Piutang &amp; Aging</span>
             </a>
 
             <a href="{{ route('reports.income-expense') }}"
@@ -168,6 +242,24 @@
                 </svg>
                 <span>Rekap Tunggakan SPP</span>
             </a>
+
+            <a href="{{ route('reports.unit-recap') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('reports.unit-recap*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('reports.unit-recap*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+                <span>Rekap Yayasan &amp; Unit</span>
+            </a>
+
+            @can('view-accounting')
+                <a href="{{ route('accounting.journals') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ request()->routeIs('accounting.journals*', 'accounting.coa*') ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-950/30' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('accounting.journals*', 'accounting.coa*') ? 'text-white' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Jurnal &amp; Bagan Akun (COA)</span>
+                </a>
+            @endcan
 
             @if(auth()->user()->can('manage-closing-periods') || auth()->user()->can('view-audit-logs') || auth()->user()->can('manage-settings'))
                 <div class="pt-4 pb-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-3">
@@ -312,5 +404,6 @@
         </main>
     </div>
 
+    @stack('scripts')
 </body>
 </html>

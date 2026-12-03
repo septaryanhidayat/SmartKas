@@ -144,6 +144,9 @@ class ImportLegacyPesonaaCommand extends Command
 
         $this->verifyIntegrity();
 
+        $this->call('smartkas:import-legacy-savings', ['--source-db' => $sourceDb]);
+        $this->call('smartkas:sync-accounting');
+
         return self::SUCCESS;
     }
 

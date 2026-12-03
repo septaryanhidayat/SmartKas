@@ -17,7 +17,7 @@ class ClosingPeriodController extends Controller
     {
         abort_unless(auth()->user()->can('manage-closing-periods'), 403);
 
-        $units = Unit::where('is_active', true)->where('level', '!=', 'foundation')->orderBy('id')->get();
+        $units = Unit::where('is_active', true)->orderBy('id')->get();
         $periods = ClosingPeriod::with(['unit', 'closedBy'])
             ->orderBy('year', 'desc')
             ->orderBy('month', 'desc')

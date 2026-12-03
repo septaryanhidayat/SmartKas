@@ -1,19 +1,19 @@
 @extends('layouts.app', ['title' => 'Input Pengeluaran / Pengajuan Dana'])
 
 @section('content')
-<div class="space-y-6 max-w-3xl mx-auto">
+<div class="space-y-6 max-w-3xl mx-auto" x-data="{ isDirect: true, newExpCatModal: false }">
 
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Form Pengeluaran & Pengajuan Dana</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Catat pengeluaran langsung operasional atau ajukan proposal RAB berjenjang.</p>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Form Pengeluaran &amp; Pengajuan Dana</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Catat pengeluaran langsung operasional (Yayasan/Unit) atau ajukan proposal RAB berjenjang.</p>
         </div>
         <a href="{{ route('expenses.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
             &larr; Kembali
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6" x-data="{ isDirect: true }">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
         <form action="{{ route('expenses.store') }}" method="POST" class="space-y-5">
             @csrf
 
@@ -37,7 +37,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unit Sekolah *</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Unit / Entitas *</label>
                     <select name="unit_id" required class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                         @foreach($units as $u)
                             <option value="{{ $u->id }}" {{ (string)$unitId === (string)$u->id ? 'selected' : '' }}>
@@ -48,7 +48,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori Biaya *</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Kategori Biaya *</label>
+                        <button type="button" @click="newExpCatModal = true" class="text-[11px] font-bold text-teal-700 hover:underline cursor-pointer">
+                            + Tambah Kategori Biaya
+                        </button>
+                    </div>
                     <select name="expense_category_id" required class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -97,11 +102,33 @@
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex justify-end">
-                <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition cursor-pointer">
                     Simpan Pengeluaran &rarr;
                 </button>
             </div>
         </form>
+    </div>
+
+    <!-- Modal: Tambah Kategori Biaya Belanja -->
+    <div x-show="newExpCatModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+        <div @click.away="newExpCatModal = false" class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Tambah Kategori Biaya Belanja Baru</h3>
+            <form action="{{ route('categories.expense-categories.store') }}" method="POST" class="space-y-3">
+                @csrf
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kategori Biaya *</label>
+                    <input type="text" name="name" required placeholder="Misal: Biaya Transportasi / Pengadaan Lab" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Singkat (Opsional)</label>
+                    <input type="text" name="code" placeholder="Otomatis jika dikosongkan" class="w-full text-xs font-mono uppercase rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="newExpCatModal = false" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Simpan Kategori</button>
+                </div>
+            </form>
+        </div>
     </div>
 
 </div>

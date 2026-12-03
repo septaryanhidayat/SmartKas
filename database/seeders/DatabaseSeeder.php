@@ -21,6 +21,7 @@ use App\Models\Student;
 use App\Models\StudentDiscount;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\AccountingInitializerService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -523,5 +524,8 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // 12. Ensure COA, FeeCategories, Permissions, Settings & Yayasan Cash Accounts
+        app(AccountingInitializerService::class)->ensureDefaults();
     }
 }

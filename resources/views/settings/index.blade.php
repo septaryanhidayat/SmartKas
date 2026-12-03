@@ -16,7 +16,8 @@
         @php
             $tabs = [
                 'general' => ['label' => 'Identitas, Alamat & Logo', 'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
-                'invoice' => ['label' => 'Invoice, Kwitansi & Kode', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                'invoice' => ['label' => 'Invoice, Kwitansi & Tampilan PDF', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                'banks' => ['label' => 'Rekening Bank & Akun Kas', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
                 'appearance' => ['label' => 'Jenis Huruf, Ukuran & Tema', 'icon' => 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01'],
                 'units' => ['label' => 'Unit Sekolah & Kepsek', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
                 'users' => ['label' => 'Akun Admin & Pengguna', 'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
@@ -150,6 +151,7 @@
     <div x-show="tab === 'invoice'" x-cloak class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-6">
         <form action="{{ route('settings.update-invoice') }}" method="POST" class="space-y-6">
             @csrf
+            <input type="hidden" name="invoice_display_form" value="1">
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -169,18 +171,22 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tampilan Kode Transaksi Panjang di Tabel *</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tampilan Kode Transaksi Panjang *</label>
                     <select name="code_display_mode" class="w-full text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                         <option value="compact" {{ $settings['code_display_mode'] === 'compact' ? 'selected' : '' }}>
-                            Ringkas Rapi (Contoh: OCT2026…8RUYX + Tombol Salin)
+                            Ringkas Rapi (Contoh: OCT2026…8RUYX)
                         </option>
                         <option value="full" {{ $settings['code_display_mode'] === 'full' ? 'selected' : '' }}>
                             Tampilkan Kode Lengkap Penuh
                         </option>
                     </select>
-                    <span class="text-[10px] text-slate-400">Mode ringkas mencegah tabel melebar dan nominal terpotong.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Dokumen Invoice PDF</label>
+                    <input type="text" name="invoice_header_title" value="{{ old('invoice_header_title', $settings['invoice_header_title'] ?? 'INVOICE TAGIHAN') }}" class="w-full text-xs font-bold uppercase rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                 </div>
 
                 <div>
@@ -189,36 +195,99 @@
                 </div>
             </div>
 
+            <!-- Pengaturan Tampilan Bank & Elemen Invoice PDF -->
+            <div class="p-5 rounded-2xl border border-teal-200 bg-teal-50/30 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-extrabold text-[#0B3B6F] uppercase tracking-wider">Pengaturan Tampilan Invoice &amp; Informasi Rekening Bank</h4>
+                    <button type="button" @click="tab = 'banks'" class="text-xs font-bold text-teal-700 hover:underline cursor-pointer">
+                        Kelola / Tambah Rekening Bank Lain &rarr;
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Judul Kotak Bank di Invoice</label>
+                        <input type="text" name="invoice_bank_section_title" value="{{ old('invoice_bank_section_title', $settings['invoice_bank_section_title'] ?? 'Informasi Pembayaran Resmi') }}" class="w-full text-xs rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Mode Tampil Rekening Bank</label>
+                        <select name="invoice_bank_display_mode" class="w-full text-xs font-semibold rounded-xl border border-slate-200 bg-white px-3 py-2">
+                            <option value="all_enabled" {{ ($settings['invoice_bank_display_mode'] ?? 'all_enabled') === 'all_enabled' ? 'selected' : '' }}>
+                                Semua Bank yang Dicentang Tampil di Invoice
+                            </option>
+                            <option value="unit_and_central" {{ ($settings['invoice_bank_display_mode'] ?? '') === 'unit_and_central' ? 'selected' : '' }}>
+                                Hanya Bank Pusat + Bank Milik Unit Siswa
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Warna Aksen Garis &amp; Kop Invoice</label>
+                        <select name="invoice_accent_color" class="w-full text-xs font-semibold rounded-xl border border-slate-200 bg-white px-3 py-2">
+                            <option value="#0B3B6F" {{ ($settings['invoice_accent_color'] ?? '#0B3B6F') === '#0B3B6F' ? 'selected' : '' }}>Navy Resmi (#0B3B6F)</option>
+                            <option value="#0F766E" {{ ($settings['invoice_accent_color'] ?? '') === '#0F766E' ? 'selected' : '' }}>Teal Zamrud (#0F766E)</option>
+                            <option value="#065F46" {{ ($settings['invoice_accent_color'] ?? '') === '#065F46' ? 'selected' : '' }}>Hijau Islami (#065F46)</option>
+                            <option value="#1E293B" {{ ($settings['invoice_accent_color'] ?? '') === '#1E293B' ? 'selected' : '' }}>Charcoal Elegan (#1E293B)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="show_foundation_logo_on_pdf" value="1" {{ $settings['show_foundation_logo_on_pdf'] === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600">
+                        <span>Tampilkan Logo Yayasan di Kop PDF</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="invoice_show_bank_info" value="1" {{ ($settings['invoice_show_bank_info'] ?? '1') === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600">
+                        <span>Tampilkan Daftar Rekening Bank Transfer</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="invoice_show_discount_column" value="1" {{ ($settings['invoice_show_discount_column'] ?? '1') === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600">
+                        <span>Tampilkan Kolom Potongan / Beasiswa</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="invoice_show_notes" value="1" {{ ($settings['invoice_show_notes'] ?? '1') === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600">
+                        <span>Tampilkan Catatan Detail Tagihan</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="invoice_show_signature" value="1" {{ ($settings['invoice_show_signature'] ?? '1') === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600">
+                        <span>Tampilkan Kolom Tanda Tangan Keuangan</span>
+                    </label>
+                </div>
+            </div>
+
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan Kaki Invoice &amp; Kwitansi PDF</label>
                 <textarea name="invoice_footer_note" rows="2" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">{{ old('invoice_footer_note', $settings['invoice_footer_note']) }}</textarea>
             </div>
 
-            <div>
-                <label class="inline-flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="show_foundation_logo_on_pdf" value="1" {{ $settings['show_foundation_logo_on_pdf'] === '1' ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
-                    <span>Tampilkan Logo Resmi Yayasan pada Kop Surat Invoice, Kwitansi &amp; Laporan PDF</span>
-                </label>
-            </div>
-
-            <!-- Live Kop Invoice Preview -->
-            <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-                <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-3">Pratinjau Kop Surat Invoice &amp; Kwitansi</div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4 border-b-2 border-b-[#0B3B6F]">
-                    <div class="flex items-center gap-4">
-                        @if($settings['show_foundation_logo_on_pdf'] === '1')
-                            <img src="{{ app_asset_url($settings['foundation_logo_path'], 'images/yayasan-logo.png') }}" alt="Logo Yayasan" class="h-12 w-auto object-contain shrink-0">
-                        @endif
-                        <div>
-                            <div class="text-[11px] font-extrabold text-[#0B3B6F] uppercase">{{ $settings['foundation_name'] }}</div>
-                            <div class="text-sm font-black text-teal-700 uppercase">SDIT ROBBANI (CONTOH UNIT)</div>
-                            <div class="text-[11px] text-slate-500">{{ $settings['foundation_address'] }} | Telp: {{ $settings['foundation_phone'] }}</div>
+            <!-- Live Kop & Bank Preview -->
+            <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Pratinjau Kop Surat &amp; Bank Invoice</div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between gap-4 pb-3 border-b-2" style="border-color: {{ $settings['invoice_accent_color'] ?? '#0B3B6F' }};">
+                        <div class="flex items-center gap-4">
+                            @if($settings['show_foundation_logo_on_pdf'] === '1')
+                                <img src="{{ app_asset_url($settings['foundation_logo_path'], 'images/yayasan-logo.png') }}" alt="Logo Yayasan" class="h-12 w-auto object-contain shrink-0">
+                            @endif
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase" style="color: {{ $settings['invoice_accent_color'] ?? '#0B3B6F' }};">{{ $settings['foundation_name'] }}</div>
+                                <div class="text-sm font-black text-teal-700 uppercase">SDIT ROBBANI (CONTOH UNIT)</div>
+                                <div class="text-[11px] text-slate-500">{{ $settings['foundation_address'] }} | Telp: {{ $settings['foundation_phone'] }}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-black" style="color: {{ $settings['invoice_accent_color'] ?? '#0B3B6F' }};">{{ $settings['invoice_header_title'] ?? 'INVOICE TAGIHAN' }}</div>
+                            <div class="text-[11px] font-mono font-bold text-slate-600">{{ strtoupper($settings['invoice_prefix']) }}/SDIT/{{ date('Ym') }}/0001</div>
                         </div>
                     </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-xs font-black text-[#0B3B6F]">INVOICE TAGIHAN</div>
-                        <div class="text-[11px] font-mono font-bold text-slate-600">{{ strtoupper($settings['invoice_prefix']) }}/SDIT/{{ date('Ym') }}/0001</div>
-                    </div>
+                    @if(($settings['invoice_show_bank_info'] ?? '1') === '1')
+                        <div class="p-3 rounded-lg bg-slate-50 border-l-4 border-l-teal-600 text-[11px] text-slate-700">
+                            <div class="font-bold uppercase text-[10px] mb-1" style="color: {{ $settings['invoice_accent_color'] ?? '#0B3B6F' }};">{{ $settings['invoice_bank_section_title'] ?? 'Informasi Pembayaran Resmi' }}</div>
+                            @foreach($cashAccounts->where('type.value', 'bank')->where('is_active', true)->where('show_on_invoice', true) as $previewBank)
+                                <div>&bull; <strong>{{ $previewBank->bank_name ?? $previewBank->name }}</strong> &mdash; No. Rek: <span class="font-mono font-bold">{{ $previewBank->account_number ?? '-' }}</span> a.n. {{ $previewBank->account_holder ?: $settings['foundation_name'] }}</div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -228,6 +297,121 @@
                 </button>
             </div>
         </form>
+    </div>
+
+    <!-- TAB 2B: REKENING BANK & AKUN KAS -->
+    <div x-show="tab === 'banks'" x-cloak class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+            <h3 class="text-sm font-extrabold text-slate-900 mb-3">+ Tambah Rekening Bank Lain / Akun Kas Baru</h3>
+            <form action="{{ route('settings.cash-accounts.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                @csrf
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Tampilan Akun *</label>
+                    <input type="text" name="name" required placeholder="Misal: Bank Sumsel Babel Yayasan" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jenis Akun *</label>
+                    <select name="type" required class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                        <option value="bank">Rekening Bank</option>
+                        <option value="cash">Kas Tunai</option>
+                        <option value="petty_cash">Kas Kecil (Petty Cash)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Bank</label>
+                    <input type="text" name="bank_name" placeholder="Misal: Bank Syariah Indonesia / BSB / BRI" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nomor Rekening</label>
+                    <input type="text" name="account_number" placeholder="Nomor rekening..." class="w-full text-xs font-mono rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Atas Nama (a.n.)</label>
+                    <input type="text" name="account_holder" value="{{ $settings['foundation_name'] }}" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Cabang (Opsional)</label>
+                    <input type="text" name="bank_branch" placeholder="Misal: KC Indralaya" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kepemilikan Unit</label>
+                    <select name="unit_id" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                        <option value="">Pusat Penampung (Semua Unit)</option>
+                        @foreach($units as $u)
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800 cursor-pointer">
+                        <input type="checkbox" name="show_on_invoice" value="1" checked class="rounded text-teal-600">
+                        <span>Tampil di Invoice</span>
+                    </label>
+                    <input type="hidden" name="is_active" value="1">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs cursor-pointer">
+                        + Tambah Bank/Kas
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase">
+                            <th class="py-3 px-4">Akun &amp; Unit</th>
+                            <th class="py-3 px-4">Nama Bank &amp; Cabang</th>
+                            <th class="py-3 px-4">No. Rekening &amp; Atas Nama</th>
+                            <th class="py-3 px-4 text-right">Saldo Saat Ini</th>
+                            <th class="py-3 px-4 text-center">Tampil Invoice</th>
+                            <th class="py-3 px-4 text-center">Aktif</th>
+                            <th class="py-3 px-4 text-center">Simpan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($cashAccounts as $ca)
+                            <tr>
+                                <form action="{{ route('settings.cash-accounts.update', $ca) }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <td class="py-2.5 px-4">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 uppercase">{{ $ca->type->value }}</span>
+                                        <input type="text" name="name" value="{{ $ca->name }}" required class="mt-1 w-full text-xs font-bold rounded-lg border border-slate-200 px-2 py-1">
+                                        <select name="unit_id" class="mt-1 w-full text-[10px] rounded-lg border border-slate-200 px-2 py-1">
+                                            <option value="">Pusat Penampung (Semua)</option>
+                                            @foreach($units as $u)
+                                                <option value="{{ $u->id }}" {{ $ca->unit_id === $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td class="py-2.5 px-4 space-y-1">
+                                        <input type="text" name="bank_name" value="{{ $ca->bank_name }}" placeholder="Nama Bank" class="w-full text-xs rounded-lg border border-slate-200 px-2 py-1">
+                                        <input type="text" name="bank_branch" value="{{ $ca->bank_branch }}" placeholder="Cabang" class="w-full text-[11px] rounded-lg border border-slate-200 px-2 py-1">
+                                    </td>
+                                    <td class="py-2.5 px-4 space-y-1">
+                                        <input type="text" name="account_number" value="{{ $ca->account_number }}" placeholder="No. Rekening" class="w-full text-xs font-mono rounded-lg border border-slate-200 px-2 py-1">
+                                        <input type="text" name="account_holder" value="{{ $ca->account_holder }}" placeholder="Atas Nama (a.n.)" class="w-full text-[11px] rounded-lg border border-slate-200 px-2 py-1">
+                                    </td>
+                                    <td class="py-2.5 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                                        {{ format_rupiah($ca->current_balance) }}
+                                    </td>
+                                    <td class="py-2.5 px-4 text-center">
+                                        <input type="checkbox" name="show_on_invoice" value="1" {{ $ca->show_on_invoice ? 'checked' : '' }} class="rounded text-teal-600">
+                                    </td>
+                                    <td class="py-2.5 px-4 text-center">
+                                        <input type="checkbox" name="is_active" value="1" {{ $ca->is_active ? 'checked' : '' }} class="rounded text-teal-600">
+                                    </td>
+                                    <td class="py-2.5 px-4 text-center">
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#0B3B6F] text-white text-[11px] font-bold cursor-pointer">Simpan</button>
+                                    </td>
+                                </form>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- TAB 3: JENIS HURUF, UKURAN HURUF & TEMA -->

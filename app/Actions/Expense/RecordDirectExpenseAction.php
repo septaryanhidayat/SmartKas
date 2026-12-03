@@ -11,6 +11,7 @@ use App\Models\CashAccount;
 use App\Models\CashLedger;
 use App\Models\ExpenseRequest;
 use App\Models\Unit;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use DomainException;
@@ -19,7 +20,8 @@ use Illuminate\Support\Facades\DB;
 class RecordDirectExpenseAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -115,6 +117,8 @@ class RecordDirectExpenseAction
                 'description' => "Pengeluaran [{$requestNumber}]: {$title}",
                 'created_by' => $creatorId,
             ]);
+
+            $this->accountingService->postExpenseDisbursement($expenseRequest, skipClosingCheck: true);
 
             return $expenseRequest;
         });

@@ -22,7 +22,7 @@ class SendWhatsAppReceiptJob implements ShouldQueue
 
     public function handle(WhatsAppGatewayService $whatsappGateway): void
     {
-        $payment = Payment::with(['student.classroom', 'unit', 'items.invoice.feeComponent'])
+        $payment = Payment::with(['student.classroom', 'unit', 'items.invoice.feeComponent', 'items.invoice.feeCategory'])
             ->withoutGlobalScope('unit_scope')
             ->find($this->paymentId);
 

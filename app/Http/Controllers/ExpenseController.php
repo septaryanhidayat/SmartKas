@@ -25,8 +25,10 @@ class ExpenseController extends Controller
         $user = auth()->user();
         $unitId = $user->unit_id ?? ($request->query('unit_id') ? (int) $request->query('unit_id') : null);
         $status = $request->query('status');
+        $categoryId = $request->query('expense_category_id') ? (int) $request->query('expense_category_id') : null;
 
-        $units = Unit::where('is_active', true)->get();
+        $units = Unit::where('is_active', true)->orderBy('id')->get();
+        $categories = ExpenseCategory::where('is_active', true)->orderBy('name')->get();
 
         $query = ExpenseRequest::with(['unit', 'expenseCategory', 'cashAccount', 'requestedBy'])
             ->orderBy('created_at', 'desc');
@@ -39,9 +41,13 @@ class ExpenseController extends Controller
             $query->where('status', $status);
         }
 
+        if ($categoryId) {
+            $query->where('expense_category_id', $categoryId);
+        }
+
         $expenses = $query->paginate(15)->withQueryString();
 
-        return view('expenses.index', compact('expenses', 'units', 'unitId', 'status'));
+        return view('expenses.index', compact('expenses', 'units', 'categories', 'unitId', 'status', 'categoryId'));
     }
 
     public function create(): View
@@ -49,18 +55,18 @@ class ExpenseController extends Controller
         $user = auth()->user();
         $unitId = $user->unit_id;
 
+        // Include Yayasan standalone unit when foundation-level user creates expenses
         $units = Unit::where('is_active', true)
             ->when($unitId, fn ($q) => $q->where('id', $unitId))
-            ->when(! $unitId, fn ($q) => $q->where('level', '!=', 'foundation'))
             ->orderBy('id')
             ->get();
-        $categories = ExpenseCategory::where('is_active', true)->get();
+        $categories = ExpenseCategory::where('is_active', true)->orderBy('name')->get();
 
         $cashAccountsQuery = CashAccount::where('is_active', true);
         if ($unitId) {
             $cashAccountsQuery->where('unit_id', $unitId);
         }
-        $cashAccounts = $cashAccountsQuery->get();
+        $cashAccounts = $cashAccountsQuery->orderBy('unit_id')->orderBy('id')->get();
 
         return view('expenses.create', compact('units', 'categories', 'cashAccounts', 'unitId'));
     }
@@ -88,7 +94,6 @@ class ExpenseController extends Controller
         $expenseType = ExpenseType::from($validated['expense_type']);
 
         try {
-            // Direct expense recording (immediately disbursed) vs Multi-level proposal
             if (! empty($validated['is_direct']) && ! empty($validated['cash_account_id'])) {
                 $expense = $directAction->execute(
                     unitId: (int) $validated['unit_id'],
@@ -136,7 +141,7 @@ class ExpenseController extends Controller
             'disbursedBy',
         ]);
 
-        $cashAccounts = CashAccount::where('is_active', true)->get();
+        $cashAccounts = CashAccount::where('is_active', true)->orderBy('unit_id')->orderBy('id')->get();
 
         return view('expenses.show', compact('expense', 'cashAccounts'));
     }

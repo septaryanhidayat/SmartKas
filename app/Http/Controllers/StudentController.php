@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\InvoiceStatus;
 use App\Models\Classroom;
 use App\Models\Student;
 use App\Models\Unit;
@@ -57,10 +58,22 @@ class StudentController extends Controller
             'unit',
             'classroom',
             'studentDiscounts.discount',
-            'invoices.feeComponent',
+            'invoices.feeComponent.feeCategory',
+            'invoices.feeCategory',
+            'invoices.academicYear',
             'payments.items',
         ]);
 
-        return view('students.show', compact('student'));
+        $unpaidInvoices = $student->invoices
+            ->filter(fn ($inv) => in_array($inv->status, [InvoiceStatus::UNPAID, InvoiceStatus::PARTIAL], true))
+            ->sortBy([['due_date', 'asc'], ['id', 'asc']])
+            ->values();
+
+        $settledInvoices = $student->invoices
+            ->reject(fn ($inv) => in_array($inv->status, [InvoiceStatus::UNPAID, InvoiceStatus::PARTIAL], true))
+            ->sortByDesc('id')
+            ->values();
+
+        return view('students.show', compact('student', 'unpaidInvoices', 'settledInvoices'));
     }
 }

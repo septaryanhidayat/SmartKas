@@ -23,8 +23,11 @@ class Invoice extends Model
         'unit_id',
         'student_id',
         'fee_component_id',
+        'fee_category_id',
         'academic_year_id',
         'invoice_number',
+        'custom_title',
+        'is_free_bill',
         'billing_month',
         'billing_year',
         'due_date',
@@ -40,6 +43,7 @@ class Invoice extends Model
     protected function casts(): array
     {
         return [
+            'is_free_bill' => 'boolean',
             'billing_month' => 'integer',
             'billing_year' => 'integer',
             'due_date' => 'date',
@@ -69,6 +73,11 @@ class Invoice extends Model
         return $this->belongsTo(FeeComponent::class)->withTrashed();
     }
 
+    public function feeCategory(): BelongsTo
+    {
+        return $this->belongsTo(FeeCategory::class)->withTrashed();
+    }
+
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
@@ -82,6 +91,20 @@ class Invoice extends Model
     public function paymentItems(): HasMany
     {
         return $this->hasMany(PaymentItem::class);
+    }
+
+    protected function displayTitle(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->custom_title ?: ($this->feeComponent?->name ?? $this->notes ?? 'Tagihan Siswa')
+        );
+    }
+
+    protected function displayCategoryName(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->feeCategory?->name ?? $this->feeComponent?->feeCategory?->name ?? 'Lainnya'
+        );
     }
 
     protected function remainingAmount(): Attribute

@@ -15,6 +15,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentItem;
 use App\Models\Student;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use DomainException;
@@ -24,7 +25,8 @@ use InvalidArgumentException;
 class RecordStudentPaymentAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -47,7 +49,7 @@ class RecordStudentPaymentAction
         }
 
         $date = $paymentDate ?? Carbon::now();
-        $student = Student::with('unit')->findOrFail($studentId);
+        $student = Student::withTrashed()->with('unit')->findOrFail($studentId);
         $creatorId = $createdByUserId ?? auth()->id() ?? 1;
 
         // 1. Validate closing period
@@ -179,6 +181,9 @@ class RecordStudentPaymentAction
                 'description' => "Penerimaan Pembayaran Kwitansi {$receiptNumber} - Siswa: {$student->name} (NIS: {$student->nis})",
                 'created_by' => $creatorId,
             ]);
+
+            // 8b. Record Accounting Double-Entry Journal
+            $this->accountingService->postPaymentReceipt($payment, skipClosingCheck: true);
 
             // 9. Dispatch WhatsApp notification job if student has parent whatsapp
             if (! empty($student->parent_whatsapp)) {

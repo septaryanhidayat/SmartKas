@@ -182,7 +182,7 @@
                     <td>{{ $index + 1 }}</td>
                     <td style="font-family: monospace;">{{ $item->invoice->invoice_number }}</td>
                     <td>
-                        <strong>{{ $item->invoice->feeComponent->name }}</strong>
+                        <strong>{{ $item->invoice->display_title }}</strong>
                         @if($item->invoice->billing_month)
                             <span style="color: #64748b;">(Bulan {{ $item->invoice->billing_month }}/{{ $item->invoice->billing_year }})</span>
                         @endif

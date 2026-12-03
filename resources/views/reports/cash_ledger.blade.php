@@ -28,8 +28,8 @@
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Unit Sekolah</label>
                     <select name="unit_id" class="w-full text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                        <option value="">-- Semua Unit --</option>
-                        @foreach($units->where('level', '!=', 'foundation') as $u)
+                        <option value="">-- Semua Unit &amp; Yayasan --</option>
+                        @foreach($units as $u)
                             <option value="{{ $u->id }}" {{ (string)$unitId === (string)$u->id ? 'selected' : '' }}>
                                 {{ $u->name }}
                             </option>

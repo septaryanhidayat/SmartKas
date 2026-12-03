@@ -3,6 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <title>Surat Tagihan Siswa - {{ $invoice->invoice_number }}</title>
+    @php
+        $accentColor = app_setting('invoice_accent_color', '#0B3B6F') ?: '#0B3B6F';
+        $logoUri = app_setting('show_foundation_logo_on_pdf', '1') === '1'
+            ? logo_data_uri(app_setting('foundation_logo_path', 'images/yayasan-logo.png'))
+            : null;
+        $foundationName = app_setting('foundation_name', 'Yayasan Generasi Robbani Sumatera Selatan');
+        $foundationAddress = app_setting('foundation_address', 'Jl. Sarjana Blok A No. 25 Timbangan, Indralaya Utara, Ogan Ilir');
+        $foundationPhone = $unit->phone ?: app_setting('foundation_phone', '0711-820123');
+        $headerTitle = app_setting('invoice_header_title', 'INVOICE TAGIHAN') ?: 'INVOICE TAGIHAN';
+        $bankSectionTitle = app_setting('invoice_bank_section_title', 'Informasi Pembayaran Resmi') ?: 'Informasi Pembayaran Resmi';
+        $showDiscount = app_setting('invoice_show_discount_column', '1') === '1';
+        $showNotes = app_setting('invoice_show_notes', '1') === '1';
+        $showSignature = app_setting('invoice_show_signature', '1') === '1';
+        $statusClass = match($invoice->status->value) {
+            'paid' => 'status-paid',
+            'partial' => 'status-partial',
+            'void' => 'status-void',
+            default => 'status-unpaid',
+        };
+    @endphp
     <style>
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -13,7 +33,7 @@
             line-height: 1.45;
         }
         .header {
-            border-bottom: 2.5px solid #0B3B6F;
+            border-bottom: 2.5px solid {{ $accentColor }};
             padding-bottom: 12px;
             margin-bottom: 18px;
         }
@@ -34,7 +54,7 @@
         .foundation-name {
             font-size: 11px;
             font-weight: bold;
-            color: #0B3B6F;
+            color: {{ $accentColor }};
             letter-spacing: 0.3px;
             text-transform: uppercase;
         }
@@ -53,12 +73,12 @@
         .doc-title-cell {
             text-align: right;
             vertical-align: middle;
-            width: 190px;
+            width: 195px;
         }
         .doc-badge {
             font-size: 15px;
             font-weight: bold;
-            color: #0B3B6F;
+            color: {{ $accentColor }};
             letter-spacing: 0.8px;
         }
         .doc-number {
@@ -97,10 +117,10 @@
         }
         .items-table th {
             background-color: #f1f5f9;
-            color: #0B3B6F;
+            color: {{ $accentColor }};
             text-align: left;
             padding: 8px 10px;
-            border-top: 1.5px solid #0B3B6F;
+            border-top: 1.5px solid {{ $accentColor }};
             border-bottom: 1.5px solid #cbd5e1;
             font-size: 10px;
             text-transform: uppercase;
@@ -122,10 +142,10 @@
         .summary-total td {
             font-weight: bold;
             font-size: 12px;
-            border-top: 2px solid #0B3B6F;
-            border-bottom: 2px solid #0B3B6F;
+            border-top: 2px solid {{ $accentColor }};
+            border-bottom: 2px solid {{ $accentColor }};
             background-color: #f0fdfa;
-            color: #0B3B6F;
+            color: {{ $accentColor }};
         }
         .payment-info-box {
             background-color: #f8fafc;
@@ -141,20 +161,6 @@
     </style>
 </head>
 <body>
-    @php
-        $logoUri = app_setting('show_foundation_logo_on_pdf', '1') === '1'
-            ? logo_data_uri(app_setting('foundation_logo_path', 'images/yayasan-logo.png'))
-            : null;
-        $foundationName = app_setting('foundation_name', 'Yayasan Generasi Robbani Sumatera Selatan');
-        $foundationAddress = app_setting('foundation_address', 'Jl. Sarjana Blok A No. 25 Timbangan, Indralaya Utara, Ogan Ilir');
-        $foundationPhone = $unit->phone ?: app_setting('foundation_phone', '0711-820123');
-        $statusClass = match($invoice->status->value) {
-            'paid' => 'status-paid',
-            'partial' => 'status-partial',
-            'void' => 'status-void',
-            default => 'status-unpaid',
-        };
-    @endphp
 
     <div class="header">
         <table class="kop-table">
@@ -173,7 +179,7 @@
                     </div>
                 </td>
                 <td class="doc-title-cell">
-                    <div class="doc-badge">INVOICE TAGIHAN</div>
+                    <div class="doc-badge">{{ $headerTitle }}</div>
                     <div class="doc-number">{{ $invoice->invoice_number }}</div>
                     <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
                         Jatuh Tempo: {{ $invoice->due_date->translatedFormat('d F Y') }}
@@ -197,7 +203,7 @@
             <td style="color: #64748b;">NIS / NISN</td>
             <td>: {{ $student?->nis ?? '-' }}{{ $student?->nisn ? ' / ' . $student->nisn : '' }}</td>
             <td style="color: #64748b;">Periode Tagihan</td>
-            <td>: {{ $invoice->billing_month ? "Bulan {$invoice->billing_month}/{$invoice->billing_year}" : 'Tagihan Insidentil / Tahunan' }}</td>
+            <td>: {{ $invoice->billing_month ? "Bulan {$invoice->billing_month}/{$invoice->billing_year}" : 'Tagihan Insidentil / Bebas' }}</td>
         </tr>
         <tr>
             <td style="color: #64748b;">Kelas / Unit</td>
@@ -211,9 +217,11 @@
         <thead>
             <tr>
                 <th style="width: 6%;">No</th>
-                <th style="width: 44%;">Komponen Tagihan & Keterangan</th>
+                <th style="width: {{ $showDiscount ? '44%' : '58%' }};">Komponen Tagihan &amp; Keterangan</th>
                 <th style="width: 18%; text-align: right;">Tagihan Awal</th>
-                <th style="width: 14%; text-align: right;">Potongan</th>
+                @if($showDiscount)
+                    <th style="width: 14%; text-align: right;">Potongan</th>
+                @endif
                 <th style="width: 18%; text-align: right;">Total Net</th>
             </tr>
         </thead>
@@ -221,13 +229,16 @@
             <tr>
                 <td>1</td>
                 <td>
-                    <strong>{{ $invoice->feeComponent?->name ?? '-' }}</strong>
-                    @if($invoice->notes)
+                    <strong>{{ $invoice->display_title }}</strong>
+                    <div style="font-size: 9px; color: #0f766e;">Kategori: {{ $invoice->display_category_name }}</div>
+                    @if($showNotes && $invoice->notes)
                         <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">{{ $invoice->notes }}</div>
                     @endif
                 </td>
                 <td style="text-align: right;">{{ format_rupiah($invoice->gross_amount) }}</td>
-                <td style="text-align: right; color: #0f766e;">{{ $invoice->discount_amount > 0 ? '-' . format_rupiah($invoice->discount_amount) : '-' }}</td>
+                @if($showDiscount)
+                    <td style="text-align: right; color: #0f766e;">{{ $invoice->discount_amount > 0 ? '-' . format_rupiah($invoice->discount_amount) : '-' }}</td>
+                @endif
                 <td style="text-align: right; font-weight: bold;">{{ format_rupiah($invoice->net_amount) }}</td>
             </tr>
         </tbody>
@@ -250,14 +261,17 @@
 
     @if($invoice->remaining_amount > 0 && $bankAccounts->isNotEmpty())
         <div class="payment-info-box">
-            <div style="font-weight: bold; color: #0B3B6F; margin-bottom: 4px; text-transform: uppercase; font-size: 10px;">
-                Informasi Pembayaran Resmi
+            <div style="font-weight: bold; color: {{ $accentColor }}; margin-bottom: 4px; text-transform: uppercase; font-size: 10px;">
+                {{ $bankSectionTitle }}
             </div>
             <div style="font-size: 10px; color: #334155;">
                 Pembayaran dapat dilakukan secara langsung di Kasir Yayasan/Unit atau melalui transfer ke rekening resmi:
                 @foreach($bankAccounts as $bank)
                     <div style="margin-top: 3px;">
-                        &bull; <strong>{{ $bank->bank_name ?? $bank->name }}</strong> &mdash; No. Rek: <strong style="font-family: monospace;">{{ $bank->account_number ?? '-' }}</strong> a.n. {{ $foundationName }}
+                        &bull; <strong>{{ $bank->bank_name ?? $bank->name }}</strong>
+                        @if($bank->bank_branch) ({{ $bank->bank_branch }}) @endif
+                        &mdash; No. Rek: <strong style="font-family: monospace;">{{ $bank->account_number ?? '-' }}</strong>
+                        a.n. {{ $bank->account_holder ?: $foundationName }}
                     </div>
                 @endforeach
             </div>
@@ -266,23 +280,25 @@
 
     <table class="footer-table">
         <tr>
-            <td style="width: 62%; vertical-align: top; font-size: 9px; color: #64748b;">
+            <td style="width: {{ $showSignature ? '62%' : '100%' }}; vertical-align: top; font-size: 9px; color: #64748b;">
                 <strong>Catatan:</strong><br>
                 - {{ app_setting('invoice_footer_note', 'Dokumen resmi sistem keuangan Yayasan Generasi Robbani Sumatera Selatan.') }}<br>
                 - Dicetak pada {{ now()->translatedFormat('d F Y H:i') }} WIB.
             </td>
-            <td style="width: 38%; text-align: center; vertical-align: bottom;">
-                <div style="font-size: 10px; color: #475569; margin-bottom: 42px;">
-                    Ogan Ilir, {{ now()->translatedFormat('d F Y') }}<br>
-                    Bagian Keuangan {{ $unit->code->value }},
-                </div>
-                <div style="font-weight: bold; border-bottom: 1px solid #1e293b; display: inline-block; min-width: 150px; padding-bottom: 2px;">
-                    {{ $invoice->creator?->name ?? 'Admin Keuangan' }}
-                </div>
-                <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
-                    {{ app_setting('receipt_signer_title', 'Staf Keuangan Yayasan') }}
-                </div>
-            </td>
+            @if($showSignature)
+                <td style="width: 38%; text-align: center; vertical-align: bottom;">
+                    <div style="font-size: 10px; color: #475569; margin-bottom: 42px;">
+                        Ogan Ilir, {{ now()->translatedFormat('d F Y') }}<br>
+                        Bagian Keuangan {{ $unit->code->value }},
+                    </div>
+                    <div style="font-weight: bold; border-bottom: 1px solid #1e293b; display: inline-block; min-width: 150px; padding-bottom: 2px;">
+                        {{ $invoice->creator?->name ?? 'Admin Keuangan' }}
+                    </div>
+                    <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
+                        {{ app_setting('receipt_signer_title', 'Staf Keuangan Yayasan') }}
+                    </div>
+                </td>
+            @endif
         </tr>
     </table>
 </body>

@@ -79,4 +79,19 @@ class Unit extends Model
     {
         return $this->hasMany(CashLedger::class);
     }
+
+    public function generalBills(): HasMany
+    {
+        return $this->hasMany(GeneralBill::class);
+    }
+
+    public function cashTransactions(): HasMany
+    {
+        return $this->hasMany(CashTransaction::class);
+    }
+
+    public function tpaEnrollments(): HasMany
+    {
+        return $this->hasMany(TpaEnrollment::class);
+    }
 }

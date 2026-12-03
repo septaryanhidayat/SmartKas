@@ -21,6 +21,7 @@ class ReceiptPdfService
             'cashAccount',
             'creator',
             'items.invoice.feeComponent',
+            'items.invoice.feeCategory',
         ]);
 
         return Pdf::loadView('pdf.receipt', [

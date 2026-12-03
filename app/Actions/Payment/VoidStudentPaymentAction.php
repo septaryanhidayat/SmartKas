@@ -11,6 +11,7 @@ use App\Models\CashAccount;
 use App\Models\CashLedger;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use DomainException;
@@ -19,7 +20,8 @@ use Illuminate\Support\Facades\DB;
 class VoidStudentPaymentAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -100,6 +102,8 @@ class VoidStudentPaymentAction
                 'voided_by' => $voidUserId,
                 'voided_at' => $now,
             ]);
+
+            $this->accountingService->postPaymentVoid($payment->fresh(['cashAccount']));
 
             return $payment;
         });

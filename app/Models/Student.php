@@ -28,6 +28,7 @@ class Student extends Model
         'parent_whatsapp',
         'status',
         'enrolled_at',
+        'savings_balance',
     ];
 
     protected function casts(): array
@@ -35,6 +36,7 @@ class Student extends Model
         return [
             'status' => StudentStatus::class,
             'enrolled_at' => 'date',
+            'savings_balance' => 'integer',
         ];
     }
 
@@ -56,6 +58,21 @@ class Student extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function savingsTransactions(): HasMany
+    {
+        return $this->hasMany(StudentSavingsTransaction::class);
+    }
+
+    public function tpaEnrollments(): HasMany
+    {
+        return $this->hasMany(TpaEnrollment::class);
+    }
+
+    public function tpaBillings(): HasMany
+    {
+        return $this->hasMany(TpaBilling::class);
     }
 
     /**

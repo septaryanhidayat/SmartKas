@@ -17,6 +17,10 @@ class WhatsAppGatewayService
     {
         $student = $payment->student;
         $unit = $payment->unit;
+        if (! $student) {
+            return false;
+        }
+
         $phone = $student->parent_whatsapp;
 
         if (empty($phone)) {
@@ -34,7 +38,8 @@ class WhatsAppGatewayService
         $receiptUrl = route('receipts.download', ['payment' => $payment->id]);
         $itemsList = '';
         foreach ($payment->items as $idx => $item) {
-            $itemsList .= sprintf("\n%d. %s: %s", $idx + 1, $item->invoice->feeComponent->name, format_rupiah($item->amount));
+            $itemTitle = $item->invoice?->display_title ?? 'Tagihan Siswa';
+            $itemsList .= sprintf("\n%d. %s: %s", $idx + 1, $itemTitle, format_rupiah($item->amount));
         }
 
         $foundationName = app_setting('foundation_name', 'Yayasan Generasi Robbani Sumatera Selatan');

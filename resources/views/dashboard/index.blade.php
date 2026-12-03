@@ -10,7 +10,7 @@
                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-[#0B3B6F] border border-teal-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                        Tahun Ajaran {{ app_setting('academic_year_label', '2026/2027') }}
+                        Tahun Ajaran {{ $arrearsSplit['active_academic_year']?->name ?? app_setting('academic_year_label', '2026/2027') }}
                     </span>
                     <span class="text-xs text-slate-400 font-medium">&bull; {{ now()->translatedFormat('l, d F Y') }}</span>
                 </div>
@@ -32,8 +32,8 @@
                 @if(!auth()->user()->unit_id)
                     <form method="GET" action="{{ route('dashboard') }}">
                         <select name="unit_id" onchange="this.form.submit()" class="text-xs font-bold rounded-xl border border-slate-300 bg-slate-50 hover:bg-white px-3.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer transition">
-                            <option value="">Seluruh Yayasan (Konsolidasi 4 Unit)</option>
-                            @foreach($units as $u)
+                            <option value="">Seluruh Yayasan + Semua Unit (Konsolidasi)</option>
+                            @foreach($allUnits as $u)
                                 <option value="{{ $u->id }}" {{ (string)$unitId === (string)$u->id ? 'selected' : '' }}>
                                     {{ $u->name }} ({{ $u->code->value }})
                                 </option>
@@ -45,25 +45,23 @@
         </div>
     </div>
 
-    <!-- Stat Cards Bento Grid (4 Cards) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <!-- Stat Cards Bento Grid (5 Cards: Saldo, Pemasukan, Pengeluaran, Tunggakan TA Ini, Tunggakan TA Lalu) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
 
         <!-- 1. Total Saldo Kas & Bank -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Saldo Kas &amp; Bank</span>
-                <div class="w-9 h-9 rounded-xl bg-[#0B3B6F]/10 text-[#0B3B6F] flex items-center justify-center font-extrabold text-xs shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-[#0B3B6F]/10 text-[#0B3B6F] flex items-center justify-center font-extrabold text-xs shrink-0">
                     Rp
                 </div>
             </div>
-            <div class="text-lg xl:text-[21px] font-extrabold text-slate-900 tracking-tight font-mono tabular-nums whitespace-nowrap">
+            <div class="text-lg font-extrabold text-slate-900 tracking-tight font-mono tabular-nums whitespace-nowrap">
                 {{ format_rupiah($totalBalance) }}
             </div>
-            <div class="text-[11px] text-teal-700 mt-2 font-semibold flex items-center gap-1.5">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span>{{ $cashAccounts->count() }} Rekening &amp; Kas Aktif</span>
+            <div class="text-[11px] text-teal-700 mt-2 font-semibold flex items-center justify-between gap-1.5">
+                <span>{{ $cashAccounts->count() }} Akun Aktif</span>
+                <a href="{{ route('savings.index') }}" class="text-[#0B3B6F] hover:underline whitespace-nowrap">Tabungan: {{ format_rupiah($totalSavingsBalance) }}</a>
             </div>
         </div>
 
@@ -71,13 +69,13 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Penerimaan (Bulan Ini)</span>
-                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/>
                     </svg>
                 </div>
             </div>
-            <div class="text-lg xl:text-[21px] font-extrabold text-teal-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
+            <div class="text-lg font-extrabold text-teal-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
                 {{ format_rupiah($monthlyIncome) }}
             </div>
             <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between gap-2">
@@ -90,13 +88,13 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pengeluaran (Bulan Ini)</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"/>
                     </svg>
                 </div>
             </div>
-            <div class="text-lg xl:text-[21px] font-extrabold text-rose-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
+            <div class="text-lg font-extrabold text-rose-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
                 {{ format_rupiah($monthlyExpense) }}
             </div>
             <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between gap-2">
@@ -105,22 +103,41 @@
             </div>
         </div>
 
-        <!-- 4. Total Tunggakan SPP -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+        <!-- 4. Tunggakan Tahun Ajaran Ini (Jatuh Tempo) -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-200/90 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tunggakan SPP</span>
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Tunggakan TA {{ $arrearsSplit['active_academic_year']?->name ?? 'Ini' }}</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="text-lg font-extrabold text-amber-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
+                {{ format_rupiah($arrearsSplit['current_ay_amount']) }}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between gap-2">
+                <span>{{ $arrearsSplit['current_ay_students'] }} Siswa (Jatuh Tempo)</span>
+                <a href="{{ route('reports.arrears', ['period_scope' => 'current', 'unit_id' => $unitId]) }}" class="font-bold text-[#0B3B6F] hover:underline whitespace-nowrap">Detail &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 5. Tunggakan Tahun Ajaran Sebelumnya -->
+        <div class="bg-white p-5 rounded-2xl border border-rose-200/90 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-[11px] font-bold text-rose-800 uppercase tracking-wider">Tunggakan TA Lalu</span>
+                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                     </svg>
                 </div>
             </div>
-            <div class="text-lg xl:text-[21px] font-extrabold text-amber-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
-                {{ format_rupiah($totalArrears) }}
+            <div class="text-lg font-extrabold text-rose-700 tracking-tight font-mono tabular-nums whitespace-nowrap">
+                {{ format_rupiah($arrearsSplit['previous_ay_amount']) }}
             </div>
             <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between gap-2">
-                <span>{{ $arrearsStudentsCount }} Siswa</span>
-                <a href="{{ route('reports.arrears') }}" class="font-bold text-[#0B3B6F] hover:text-teal-700 hover:underline whitespace-nowrap">Lihat Rekap &rarr;</a>
+                <span>{{ $arrearsSplit['previous_ay_students'] }} Siswa (Tahun Kemarin)</span>
+                <a href="{{ route('reports.arrears', ['period_scope' => 'previous', 'unit_id' => $unitId]) }}" class="font-bold text-[#0B3B6F] hover:underline whitespace-nowrap">Detail &rarr;</a>
             </div>
         </div>
 
@@ -134,115 +151,155 @@
                     Layanan Cepat {{ app_setting('app_name', 'SmartKas') }}
                 </span>
             </div>
-            <h3 class="font-bold text-base sm:text-lg text-white">Kasir Pembayaran Siswa, Generate Tagihan &amp; Pengajuan Belanja</h3>
+            <h3 class="font-bold text-base sm:text-lg text-white">Kasir SPP, Tagihan Bebas, Tabungan Grid Excel, TPA &amp; Akuntansi</h3>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
             @can('receive-payments')
-                <a href="{{ route('payments.cashier') }}" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-md transition inline-flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    <span>Buka Kasir SPP</span>
+                <a href="{{ route('payments.cashier') }}" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-md transition inline-flex items-center gap-1.5">
+                    <span>Kasir SPP</span>
                 </a>
             @endcan
             @can('generate-invoices')
-                <a href="{{ route('invoices.create') }}" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
-                    + Generate Tagihan
+                <a href="{{ route('invoices.create', ['tab' => 'free']) }}" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
+                    + Tagihan Bebas
                 </a>
             @endcan
-            @can('submit-expense')
-                <a href="{{ route('expenses.create') }}" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
-                    + Pengajuan Dana
-                </a>
-            @endcan
-            <a href="{{ route('reports.cash-ledger') }}" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
-                Buku Kas Umum
+            <a href="{{ route('savings.grid') }}" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
+                Tabungan (Ala Excel)
+            </a>
+            <a href="{{ route('tpa.index') }}" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
+                Rekap TPA
+            </a>
+            <a href="{{ route('accounting.balance-sheet') }}" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/15 transition">
+                Neraca &amp; Buku Besar
             </a>
         </div>
     </div>
 
-    <!-- School Units Summary Cards -->
-    <div>
-        <div class="flex items-center justify-between mb-3 px-0.5">
-            <div>
-                <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
-                    {{ count($unitSummaries) > 1 ? 'Ringkasan Keuangan 4 Unit Sekolah' : 'Ringkasan Keuangan Unit' }}
-                </h3>
-                <p class="text-xs text-slate-500">Kolektibilitas tagihan bulan ini, penerimaan, dan tunggakan siswa aktif</p>
-            </div>
-            @if(!auth()->user()->unit_id && $unitId)
-                <a href="{{ route('dashboard') }}" class="text-xs font-bold text-[#0B3B6F] hover:text-teal-700 hover:underline">
-                    Tampilkan Semua Unit &rarr;
-                </a>
-            @endif
-        </div>
+    <!-- Yayasan Standalone Card (Visible for Foundation Leadership) -->
+    @if($yayasanSummary)
+        <div class="bg-white rounded-2xl border border-[#0B3B6F]/20 shadow-sm p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0B3B6F] text-white uppercase tracking-wider">Unit Yayasan Mandiri</span>
+                        <h3 class="text-sm font-extrabold text-slate-900">{{ $yayasanSummary['unit']->name }}</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Pengelolaan keuangan internal Yayasan secara berdiri sendiri (terpisah dari 4 unit sekolah)</p>
+                </div>
 
-        <div class="grid grid-cols-1 {{ count($unitSummaries) > 1 ? 'md:grid-cols-2 xl:grid-cols-4' : 'max-w-md' }} gap-4">
-            @foreach($unitSummaries as $summary)
-                @php
-                    $u = $summary['unit'];
-                    $rate = $summary['collection_rate'];
-                    $rateColor = $rate >= 80 ? 'bg-teal-500' : ($rate >= 50 ? 'bg-amber-500' : 'bg-rose-500');
-                    $badgeStyle = match($u->code->value) {
-                        'TKIT' => 'bg-amber-50 text-amber-800 border-amber-200',
-                        'SDIT' => 'bg-teal-50 text-teal-800 border-teal-200',
-                        'SMPIT' => 'bg-sky-50 text-sky-800 border-sky-200',
-                        'SMAIT' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
-                        default => 'bg-slate-50 text-slate-800 border-slate-200',
-                    };
-                @endphp
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5 gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 {{ $badgeStyle }}">
-                                {{ $u->code->value }}
-                            </span>
-                            <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">
-                                {{ $summary['student_count'] }} Siswa Aktif
-                            </span>
-                        </div>
-                        <h4 class="font-extrabold text-slate-900 text-sm">{{ $u->name }}</h4>
-                        <div class="text-[11px] text-slate-500 mt-1 space-y-0.5 leading-snug">
-                            <div>Kepsek: <strong class="text-slate-700">{{ $u->principal_name ?? '-' }}</strong></div>
-                            <div>Admin: <strong class="text-slate-700">{{ $summary['admin_name'] }}</strong></div>
-                        </div>
-
-                        <!-- Progress Bar -->
-                        <div class="mt-4 pt-3 border-t border-slate-100">
-                            <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="text-slate-500 font-semibold">Pelunasan Bulan Ini</span>
-                                <span class="font-extrabold text-slate-800 font-mono whitespace-nowrap">{{ $rate }}%</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full {{ $rateColor }}" style="width: {{ $rate }}%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Financial Stats -->
-                        <div class="mt-3.5 space-y-1 text-xs">
-                            <div class="flex items-center justify-between gap-2 text-slate-500">
-                                <span>Penerimaan:</span>
-                                <span class="font-bold text-teal-700 font-mono tabular-nums whitespace-nowrap">{{ format_rupiah($summary['monthly_paid']) }}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 text-slate-500">
-                                <span>Tunggakan:</span>
-                                <span class="font-bold text-amber-700 font-mono tabular-nums whitespace-nowrap">{{ format_rupiah($summary['arrears']) }}</span>
-                            </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">Saldo Kas Yayasan</div>
+                        <div class="font-extrabold text-slate-900 font-mono mt-0.5">{{ format_rupiah($yayasanSummary['cash_balance']) }}</div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-teal-50/60 border border-teal-200">
+                        <div class="text-[10px] font-bold text-teal-700 uppercase">Pemasukan Bln Ini</div>
+                        <div class="font-extrabold text-teal-800 font-mono mt-0.5">{{ format_rupiah($yayasanSummary['monthly_income']) }}</div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-rose-50/60 border border-rose-200">
+                        <div class="text-[10px] font-bold text-rose-700 uppercase">Belanja Bln Ini</div>
+                        <div class="font-extrabold text-rose-800 font-mono mt-0.5">{{ format_rupiah($yayasanSummary['monthly_expense']) }}</div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-xl bg-[#0B3B6F]/5 border border-[#0B3B6F]/20 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] font-bold text-[#0B3B6F] uppercase">Rekap Konsolidasi</div>
+                            <a href="{{ route('reports.unit-recap') }}" class="font-extrabold text-[#0B3B6F] hover:underline mt-0.5 inline-block">Buka Rekap &rarr;</a>
                         </div>
                     </div>
-
-                    @if(!auth()->user()->unit_id && count($unitSummaries) > 1)
-                        <div class="mt-4 pt-3 border-t border-slate-100">
-                            <a href="{{ route('dashboard', ['unit_id' => $u->id]) }}" class="text-[11px] font-bold text-[#0B3B6F] hover:text-teal-700 flex items-center justify-between">
-                                <span>Detail Unit {{ $u->code->value }}</span>
-                                <span>&rarr;</span>
-                            </a>
-                        </div>
-                    @endif
                 </div>
-            @endforeach
+            </div>
         </div>
-    </div>
+    @endif
+
+    <!-- School Units Summary Cards -->
+    @if(count($unitSummaries) > 0)
+        <div>
+            <div class="flex items-center justify-between mb-3 px-0.5">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                        {{ count($unitSummaries) > 1 ? 'Ringkasan Keuangan 4 Unit Sekolah' : 'Ringkasan Keuangan Unit' }}
+                    </h3>
+                    <p class="text-xs text-slate-500">Kolektibilitas tagihan bulan ini, penerimaan, serta tunggakan TA Ini vs TA Lalu</p>
+                </div>
+                @if(!auth()->user()->unit_id && $unitId)
+                    <a href="{{ route('dashboard') }}" class="text-xs font-bold text-[#0B3B6F] hover:text-teal-700 hover:underline">
+                        Tampilkan Semua Unit &rarr;
+                    </a>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-1 {{ count($unitSummaries) > 1 ? 'md:grid-cols-2 xl:grid-cols-4' : 'max-w-md' }} gap-4">
+                @foreach($unitSummaries as $summary)
+                    @php
+                        $u = $summary['unit'];
+                        $rate = $summary['collection_rate'];
+                        $rateColor = $rate >= 80 ? 'bg-teal-500' : ($rate >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+                        $badgeStyle = match($u->code->value) {
+                            'TKIT' => 'bg-amber-50 text-amber-800 border-amber-200',
+                            'SDIT' => 'bg-teal-50 text-teal-800 border-teal-200',
+                            'SMPIT' => 'bg-sky-50 text-sky-800 border-sky-200',
+                            'SMAIT' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                            default => 'bg-slate-50 text-slate-800 border-slate-200',
+                        };
+                    @endphp
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5 gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 {{ $badgeStyle }}">
+                                    {{ $u->code->value }}
+                                </span>
+                                <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">
+                                    {{ $summary['student_count'] }} Siswa Aktif
+                                </span>
+                            </div>
+                            <h4 class="font-extrabold text-slate-900 text-sm">{{ $u->name }}</h4>
+                            <div class="text-[11px] text-slate-500 mt-1 space-y-0.5 leading-snug">
+                                <div>Kepsek: <strong class="text-slate-700">{{ $u->principal_name ?? '-' }}</strong></div>
+                                <div>Admin: <strong class="text-slate-700">{{ $summary['admin_name'] }}</strong></div>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="mt-4 pt-3 border-t border-slate-100">
+                                <div class="flex items-center justify-between text-xs mb-1.5">
+                                    <span class="text-slate-500 font-semibold">Pelunasan Bulan Ini</span>
+                                    <span class="font-extrabold text-slate-800 font-mono whitespace-nowrap">{{ $rate }}%</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full {{ $rateColor }}" style="width: {{ $rate }}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Financial Stats -->
+                            <div class="mt-3.5 space-y-1 text-xs">
+                                <div class="flex items-center justify-between gap-2 text-slate-500">
+                                    <span>Penerimaan:</span>
+                                    <span class="font-bold text-teal-700 font-mono tabular-nums whitespace-nowrap">{{ format_rupiah($summary['monthly_paid']) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-slate-500">
+                                    <span>Tunggakan TA Ini:</span>
+                                    <span class="font-bold text-amber-700 font-mono tabular-nums whitespace-nowrap">{{ format_rupiah($summary['arrears_current']) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-slate-500">
+                                    <span>Tunggakan TA Lalu:</span>
+                                    <span class="font-bold text-rose-700 font-mono tabular-nums whitespace-nowrap">{{ format_rupiah($summary['arrears_previous']) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if(!auth()->user()->unit_id && count($unitSummaries) > 1)
+                            <div class="mt-4 pt-3 border-t border-slate-100">
+                                <a href="{{ route('dashboard', ['unit_id' => $u->id]) }}" class="text-[11px] font-bold text-[#0B3B6F] hover:text-teal-700 flex items-center justify-between">
+                                    <span>Detail Unit {{ $u->code->value }}</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Main Content Grid: Recent Cash Ledgers & Account Balances / Approvals -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -295,9 +352,6 @@
                         @empty
                             <tr>
                                 <td colspan="4" class="py-10 text-center text-slate-400">
-                                    <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                    </svg>
                                     Belum ada mutasi kas tercatat.
                                 </td>
                             </tr>
@@ -322,7 +376,7 @@
                     </span>
                 </div>
 
-                <div class="space-y-2">
+                <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
                     @foreach($cashAccounts as $ca)
                         <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 transition flex items-start justify-between gap-3">
                             <div class="min-w-0">

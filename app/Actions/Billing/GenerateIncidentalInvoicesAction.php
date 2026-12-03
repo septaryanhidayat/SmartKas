@@ -8,6 +8,7 @@ use App\Enums\InvoiceStatus;
 use App\Models\FeeComponent;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Services\AccountingService;
 use App\Services\ClosingPeriodService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 class GenerateIncidentalInvoicesAction
 {
     public function __construct(
-        protected ClosingPeriodService $closingPeriodService
+        protected ClosingPeriodService $closingPeriodService,
+        protected AccountingService $accountingService
     ) {}
 
     /**
@@ -78,6 +80,7 @@ class GenerateIncidentalInvoicesAction
                     'unit_id' => $unit->id,
                     'student_id' => $student->id,
                     'fee_component_id' => $component->id,
+                    'fee_category_id' => $component->fee_category_id,
                     'academic_year_id' => $component->academic_year_id,
                     'invoice_number' => $invoiceNumber,
                     'billing_month' => null,
@@ -91,6 +94,8 @@ class GenerateIncidentalInvoicesAction
                     'notes' => $notes ?? "Tagihan {$component->name}",
                     'created_by' => $creatorId,
                 ]);
+
+                $this->accountingService->postInvoiceAccrual($invoice, skipClosingCheck: true);
 
                 $createdInvoices->push($invoice);
             }

@@ -83,7 +83,7 @@
                             <tr>
                                 <td class="py-3 px-4 whitespace-nowrap"><x-code-badge :code="$item->invoice->invoice_number" /></td>
                                 <td class="py-3 px-4 font-semibold text-slate-900">
-                                    {{ $item->invoice->feeComponent->name }}
+                                    {{ $item->invoice->display_title }}
                                     @if($item->invoice->billing_month)
                                         <span class="text-slate-400 text-[11px] font-normal">(Bulan {{ $item->invoice->billing_month }}/{{ $item->invoice->billing_year }})</span>
                                     @endif
