@@ -22,7 +22,7 @@
 
     <!-- Filter Bar (with Date Range Filter) -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-        <form method="GET" action="{{ route('payments.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form method="GET" action="{{ route('payments.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             @if(!auth()->user()->unit_id)
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Unit Sekolah</label>
@@ -54,16 +54,16 @@
                 </select>
             </div>
 
-            <div class="{{ auth()->user()->unit_id ? 'lg:col-span-2' : '' }}">
+            <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cari No. Kwitansi / Siswa</label>
                 <input type="text" name="search" value="{{ $search }}" placeholder="No. Kwitansi, nama, atau NIS..." class="w-full text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
             </div>
 
-            <div class="flex items-end gap-2">
-                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">
+            <div class="flex items-end gap-2 {{ auth()->user()->unit_id ? 'lg:col-span-2' : '' }}">
+                <button type="submit" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">
                     Filter Kwitansi
                 </button>
-                <a href="{{ route('payments.index') }}" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">
+                <a href="{{ route('payments.index') }}" class="py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">
                     Reset
                 </a>
             </div>

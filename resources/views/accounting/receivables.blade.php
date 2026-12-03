@@ -69,38 +69,38 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        <div class="col-span-2 sm:col-span-4 lg:col-span-1 bg-slate-900 text-white p-4 rounded-2xl shadow-xs">
-            <span class="text-[10px] font-bold text-slate-300 uppercase">Total Piutang Gabungan</span>
-            <div class="text-lg font-black mt-1 font-mono">{{ format_rupiah($report['grand_total_receivables']) }}</div>
-            <div class="text-[10px] text-slate-400 mt-1">
-                Siswa: {{ format_rupiah($report['aging']['total']) }}<br>
-                Umum: {{ format_rupiah($report['general_bills_total']) }}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+        <div class="sm:col-span-2 lg:col-span-2 bg-slate-900 text-white p-4 rounded-2xl shadow-xs min-w-0">
+            <span class="text-xs font-bold text-slate-300 uppercase">Total Piutang Gabungan</span>
+            <div class="text-xl font-bold mt-1 tabular-nums break-words">{{ format_rupiah($report['grand_total_receivables']) }}</div>
+            <div class="text-xs text-slate-300 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                <span>Siswa: {{ format_rupiah($report['aging']['total']) }}</span>
+                <span>Umum: {{ format_rupiah($report['general_bills_total']) }}</span>
             </div>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[10px] font-bold text-sky-700 uppercase">Belum Jatuh Tempo</span>
-            <div class="text-sm font-black text-sky-900 mt-1 font-mono">{{ format_rupiah($report['aging']['not_due']) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-sky-700 uppercase">Belum Jatuh Tempo</span>
+            <div class="text-base font-bold text-sky-900 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['not_due']) }}</div>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[10px] font-bold text-amber-700 uppercase">1 – 30 Hari</span>
-            <div class="text-sm font-black text-amber-900 mt-1 font-mono">{{ format_rupiah($report['aging']['days_1_30']) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-amber-700 uppercase">Terlambat 1 – 30 Hari</span>
+            <div class="text-base font-bold text-amber-900 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['days_1_30']) }}</div>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[10px] font-bold text-orange-700 uppercase">31 – 90 Hari</span>
-            <div class="text-sm font-black text-orange-900 mt-1 font-mono">{{ format_rupiah($report['aging']['days_31_90']) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-orange-700 uppercase">Terlambat 31 – 90 Hari</span>
+            <div class="text-base font-bold text-orange-900 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['days_31_90']) }}</div>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[10px] font-bold text-rose-600 uppercase">91 – 180 Hari</span>
-            <div class="text-sm font-black text-rose-800 mt-1 font-mono">{{ format_rupiah($report['aging']['days_91_180']) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-rose-600 uppercase">Terlambat 91 – 180 Hari</span>
+            <div class="text-base font-bold text-rose-800 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['days_91_180']) }}</div>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[10px] font-bold text-rose-700 uppercase">181 – 365 Hari</span>
-            <div class="text-sm font-black text-rose-900 mt-1 font-mono">{{ format_rupiah($report['aging']['days_181_365']) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-rose-700 uppercase">Terlambat 181 – 365 Hari</span>
+            <div class="text-base font-bold text-rose-900 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['days_181_365']) }}</div>
         </div>
-        <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200 shadow-xs">
-            <span class="text-[10px] font-bold text-rose-800 uppercase">&gt; 365 Hari</span>
-            <div class="text-sm font-black text-rose-950 mt-1 font-mono">{{ format_rupiah($report['aging']['over_365']) }}</div>
+        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-rose-800 uppercase">Macet (&gt; 365 Hari)</span>
+            <div class="text-base font-bold text-rose-950 mt-1 tabular-nums break-words">{{ format_rupiah($report['aging']['over_365']) }}</div>
         </div>
     </div>
 

@@ -325,7 +325,7 @@
                                 <template x-for="inv in (ctx?.open_invoices || [])" :key="inv.id">
                                     <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
                                         <div class="min-w-0">
-                                            <div class="font-bold text-slate-800 truncate" x-text="inv.title"></div>
+                                            <div class="font-bold text-slate-800 leading-snug break-words" x-text="inv.title"></div>
                                             <div class="text-[10px] text-slate-500 font-mono" x-text="inv.invoice_number + ' • ' + inv.period_label"></div>
                                         </div>
                                         <div class="text-right shrink-0">

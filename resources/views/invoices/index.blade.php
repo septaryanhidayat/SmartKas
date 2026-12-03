@@ -49,7 +49,7 @@
 
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-        <form method="GET" action="{{ route('invoices.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form method="GET" action="{{ route('invoices.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             @if(!auth()->user()->unit_id)
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Unit Sekolah</label>
@@ -104,7 +104,7 @@
                 </select>
             </div>
 
-            <div class="{{ auth()->user()->unit_id ? 'lg:col-span-2' : '' }}">
+            <div class="{{ auth()->user()->unit_id ? 'sm:col-span-2 lg:col-span-2' : '' }}">
                 <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Cari No. Tagihan / Siswa</label>
                 <div class="flex gap-2">
                     <input type="text" name="search" value="{{ $search }}" placeholder="No. invoice, nama, NIS..." class="w-full text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">

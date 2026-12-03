@@ -40,29 +40,31 @@
 
     <!-- Consolidated Executive Totals -->
     @php $grand = $recap['grand']; @endphp
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-[#0B3B6F] text-white p-4 rounded-2xl shadow-md">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-200">Total Kas &amp; Bank Konsolidasi</span>
-            <div class="text-lg font-black font-mono mt-1">{{ format_rupiah($grand['cash_balance_including_central']) }}</div>
-            <div class="text-[10px] text-teal-100 mt-1">Termasuk Rek. Penampung Pusat: {{ format_rupiah($grand['central_shared_cash']) }}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-[#0B3B6F] text-white p-5 rounded-2xl shadow-md min-w-0">
+            <span class="text-xs font-bold uppercase tracking-wide text-teal-200">Total Kas &amp; Bank Konsolidasi</span>
+            <div class="text-xl font-bold tabular-nums mt-1.5 break-words">{{ format_rupiah($grand['cash_balance_including_central']) }}</div>
+            <div class="text-xs text-teal-100 mt-1.5">Termasuk Rek. Penampung Pusat: {{ format_rupiah($grand['central_shared_cash']) }}</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs">
-            <span class="text-[10px] font-bold uppercase text-emerald-700">Total Pemasukan Keseluruhan</span>
-            <div class="text-lg font-black text-emerald-700 font-mono mt-1">{{ format_rupiah($grand['total_income']) }}</div>
-            <div class="text-[10px] text-slate-500 mt-1">Siswa + Non-Siswa</div>
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold uppercase text-emerald-700">Total Pemasukan Keseluruhan</span>
+            <div class="text-xl font-bold text-emerald-700 tabular-nums mt-1.5 break-words">{{ format_rupiah($grand['total_income']) }}</div>
+            <div class="text-xs text-slate-500 mt-1.5">Siswa + Non-Siswa</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs">
-            <span class="text-[10px] font-bold uppercase text-rose-700">Total Pengeluaran Keseluruhan</span>
-            <div class="text-lg font-black text-rose-700 font-mono mt-1">{{ format_rupiah($grand['total_expense']) }}</div>
+        <div class="bg-white p-5 rounded-2xl border border-rose-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold uppercase text-rose-700">Total Pengeluaran Keseluruhan</span>
+            <div class="text-xl font-bold text-rose-700 tabular-nums mt-1.5 break-words">{{ format_rupiah($grand['total_expense']) }}</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs">
-            <span class="text-[10px] font-bold uppercase text-amber-700">Tunggakan TA Ini / TA Lalu</span>
-            <div class="text-sm font-black text-amber-700 font-mono mt-1">{{ format_rupiah($grand['arrears_current_ay']) }}</div>
-            <div class="text-xs font-bold text-rose-700 font-mono">Lalu: {{ format_rupiah($grand['arrears_previous_ay']) }}</div>
+        <div class="sm:col-span-2 bg-white p-5 rounded-2xl border border-amber-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold uppercase text-amber-700">Total Tunggakan TA Ini &amp; Tahun Sebelumnya</span>
+            <div class="mt-1.5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                <span class="text-lg font-bold text-amber-700 tabular-nums">TA Ini: {{ format_rupiah($grand['arrears_current_ay']) }}</span>
+                <span class="text-lg font-bold text-rose-700 tabular-nums">TA Lalu: {{ format_rupiah($grand['arrears_previous_ay']) }}</span>
+            </div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-teal-200 shadow-xs">
-            <span class="text-[10px] font-bold uppercase text-teal-700">Total Tabungan Siswa</span>
-            <div class="text-lg font-black text-teal-800 font-mono mt-1">{{ format_rupiah($grand['savings_balance']) }}</div>
+        <div class="bg-white p-5 rounded-2xl border border-teal-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold uppercase text-teal-700">Total Tabungan Siswa</span>
+            <div class="text-xl font-bold text-teal-800 tabular-nums mt-1.5 break-words">{{ format_rupiah($grand['savings_balance']) }}</div>
         </div>
     </div>
 

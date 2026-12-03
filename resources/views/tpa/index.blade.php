@@ -26,27 +26,29 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase">Peserta TPA Aktif</span>
-            <div class="text-xl font-black text-slate-900 mt-1 font-mono">{{ $enrollments->count() }} Anak</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-slate-500 uppercase">Peserta TPA Aktif</span>
+            <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">{{ $enrollments->count() }} Anak</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase">Tagihan TPA Bln {{ $month }}/{{ $year }}</span>
-            <div class="text-xl font-black text-[#0B3B6F] mt-1 font-mono">{{ format_rupiah($totalBilled) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-slate-500 uppercase">Tagihan TPA Bln {{ $month }}/{{ $year }}</span>
+            <div class="text-xl font-bold text-[#0B3B6F] mt-1 tabular-nums break-words">{{ format_rupiah($totalBilled) }}</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs">
-            <span class="text-[11px] font-bold text-emerald-700 uppercase">Terbayar Bln {{ $month }}/{{ $year }}</span>
-            <div class="text-xl font-black text-emerald-700 mt-1 font-mono">{{ format_rupiah($totalPaid) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-emerald-700 uppercase">Terbayar Bln {{ $month }}/{{ $year }}</span>
+            <div class="text-xl font-bold text-emerald-700 mt-1 tabular-nums break-words">{{ format_rupiah($totalPaid) }}</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs">
-            <span class="text-[11px] font-bold text-amber-700 uppercase">Tunggakan Bln {{ $month }}/{{ $year }}</span>
-            <div class="text-xl font-black text-amber-700 mt-1 font-mono">{{ format_rupiah($totalArrears) }}</div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-amber-700 uppercase">Tunggakan Bln {{ $month }}/{{ $year }}</span>
+            <div class="text-xl font-bold text-amber-700 mt-1 tabular-nums break-words">{{ format_rupiah($totalArrears) }}</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-teal-200 shadow-xs">
-            <span class="text-[11px] font-bold text-teal-700 uppercase">Akumulasi Semua Periode</span>
-            <div class="text-sm font-black text-teal-800 mt-1 font-mono">Masuk: {{ format_rupiah($overallPaid) }}</div>
-            <div class="text-[11px] text-rose-600 font-mono">Sisa: {{ format_rupiah(max(0, $overallBilled - $overallPaid)) }}</div>
+        <div class="sm:col-span-2 bg-white p-4 rounded-2xl border border-teal-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-teal-700 uppercase">Akumulasi Semua Periode TPA</span>
+            <div class="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                <span class="text-base font-bold text-teal-800 tabular-nums">Masuk: {{ format_rupiah($overallPaid) }}</span>
+                <span class="text-base font-bold text-rose-700 tabular-nums">Sisa Tunggakan: {{ format_rupiah(max(0, $overallBilled - $overallPaid)) }}</span>
+            </div>
         </div>
     </div>
 

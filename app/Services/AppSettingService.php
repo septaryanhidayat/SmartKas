@@ -46,8 +46,8 @@ class AppSettingService
         'invoice_show_signature' => ['value' => '1', 'group' => 'invoice', 'type' => 'boolean'],
         'invoice_accent_color' => ['value' => '#0B3B6F', 'group' => 'invoice', 'type' => 'select'],
 
-        'font_family' => ['value' => 'plus_jakarta', 'group' => 'appearance', 'type' => 'select'],
-        'font_size' => ['value' => '14', 'group' => 'appearance', 'type' => 'select'],
+        'font_family' => ['value' => 'inter', 'group' => 'appearance', 'type' => 'select'],
+        'font_size' => ['value' => '15', 'group' => 'appearance', 'type' => 'select'],
         'table_density' => ['value' => 'comfortable', 'group' => 'appearance', 'type' => 'select'],
         'theme_color' => ['value' => 'navy_teal', 'group' => 'appearance', 'type' => 'select'],
     ];
@@ -56,29 +56,29 @@ class AppSettingService
      * @var array<string, array{label: string, stack: string}>
      */
     public const FONT_OPTIONS = [
-        'plus_jakarta' => [
-            'label' => 'Plus Jakarta Sans (Default SmartKas)',
-            'stack' => "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
-        ],
         'inter' => [
-            'label' => 'Inter (Modern & Tajam untuk Angka)',
+            'label' => 'Inter (Nyaman, Bersih & Mudah Dibaca — Rekomendasi)',
             'stack' => "'Inter', ui-sans-serif, system-ui, sans-serif",
         ],
-        'poppins' => [
-            'label' => 'Poppins (Geometris & Bersih)',
-            'stack' => "'Poppins', ui-sans-serif, system-ui, sans-serif",
-        ],
         'nunito' => [
-            'label' => 'Nunito (Ramah & Mudah Dibaca)',
+            'label' => 'Nunito (Bulat Ramah & Lembut di Mata)',
             'stack' => "'Nunito', ui-sans-serif, system-ui, sans-serif",
         ],
         'roboto' => [
-            'label' => 'Roboto (Klasik Korporat)',
+            'label' => 'Roboto (Tegas & Mudah Dipindai untuk Tabel)',
             'stack' => "'Roboto', ui-sans-serif, system-ui, sans-serif",
         ],
         'system' => [
-            'label' => 'Font Bawaan Perangkat (System UI)',
+            'label' => 'Font Bawaan Perangkat (Segoe UI / San Francisco — Paling Ringan)',
             'stack' => "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        ],
+        'plus_jakarta' => [
+            'label' => 'Plus Jakarta Sans (Modern Geometris)',
+            'stack' => "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+        ],
+        'poppins' => [
+            'label' => 'Poppins (Geometris Tebal)',
+            'stack' => "'Poppins', ui-sans-serif, system-ui, sans-serif",
         ],
     ];
 
@@ -86,10 +86,11 @@ class AppSettingService
      * @var array<string, string>
      */
     public const FONT_SIZES = [
-        '13' => 'Kecil (13px — Ringkas & Muat Banyak)',
-        '14' => 'Standar (14px — Seimbang)',
-        '15' => 'Nyaman (15px — Lebih Jelas)',
-        '16' => 'Besar (16px — Mudah Terbaca)',
+        '13' => 'Kecil (13px — Muat Banyak)',
+        '14' => 'Kompak (14px)',
+        '15' => 'Standar Nyaman (15px — Rekomendasi)',
+        '16' => 'Besar (16px — Jelas & Tidak Melelahkan)',
+        '17' => 'Ekstra Besar (17px — Paling Mudah Terbaca)',
     ];
 
     /**

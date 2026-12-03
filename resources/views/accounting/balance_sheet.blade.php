@@ -69,17 +69,17 @@
             </div>
             <div class="p-5 space-y-2 text-xs">
                 @foreach($sheet['assets'] as $item)
-                    <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                        <div>
-                            <span class="font-mono text-[10px] text-slate-400 mr-1.5">{{ $item->account->code }}</span>
+                    <div class="flex items-start justify-between gap-3 py-1.5 border-b border-slate-100">
+                        <div class="min-w-0 leading-snug">
+                            <span class="text-[11px] font-bold text-slate-400 mr-1.5">{{ $item->account->code }}</span>
                             <span class="font-semibold text-slate-800">{{ $item->account->name }}</span>
                         </div>
-                        <span class="font-mono font-bold text-slate-900">{{ format_rupiah($item->balance) }}</span>
+                        <span class="font-bold text-slate-900 tabular-nums shrink-0">{{ format_rupiah($item->balance) }}</span>
                     </div>
                 @endforeach
-                <div class="flex items-center justify-between pt-3 mt-2 border-t-2 border-[#0B3B6F] text-sm font-black text-[#0B3B6F]">
+                <div class="flex items-center justify-between gap-3 pt-3 mt-2 border-t-2 border-[#0B3B6F] text-sm font-extrabold text-[#0B3B6F]">
                     <span>TOTAL ASET (AKTIVA)</span>
-                    <span class="font-mono">{{ format_rupiah($sheet['total_assets']) }}</span>
+                    <span class="tabular-nums shrink-0">{{ format_rupiah($sheet['total_assets']) }}</span>
                 </div>
             </div>
         </div>
@@ -94,12 +94,12 @@
                 <div>
                     <div class="font-extrabold text-[11px] text-slate-500 uppercase mb-2">1. Kewajiban (Liabilitas)</div>
                     @foreach($sheet['liabilities'] as $item)
-                        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                            <div>
-                                <span class="font-mono text-[10px] text-slate-400 mr-1.5">{{ $item->account->code }}</span>
+                        <div class="flex items-start justify-between gap-3 py-1.5 border-b border-slate-100">
+                            <div class="min-w-0 leading-snug">
+                                <span class="text-[11px] font-bold text-slate-400 mr-1.5">{{ $item->account->code }}</span>
                                 <span class="font-semibold text-slate-800">{{ $item->account->name }}</span>
                             </div>
-                            <span class="font-mono font-bold text-slate-900">{{ format_rupiah($item->balance) }}</span>
+                            <span class="font-bold text-slate-900 tabular-nums shrink-0">{{ format_rupiah($item->balance) }}</span>
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between pt-2 font-bold text-slate-800">
@@ -111,12 +111,12 @@
                 <div>
                     <div class="font-extrabold text-[11px] text-slate-500 uppercase mb-2">2. Aset Neto / Ekuitas Yayasan</div>
                     @foreach($sheet['net_assets'] as $item)
-                        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                            <div>
-                                <span class="font-mono text-[10px] text-slate-400 mr-1.5">{{ $item->account->code }}</span>
+                        <div class="flex items-start justify-between gap-3 py-1.5 border-b border-slate-100">
+                            <div class="min-w-0 leading-snug">
+                                <span class="text-[11px] font-bold text-slate-400 mr-1.5">{{ $item->account->code }}</span>
                                 <span class="font-semibold text-slate-800">{{ $item->account->name }}</span>
                             </div>
-                            <span class="font-mono font-bold text-slate-900">{{ format_rupiah($item->balance) }}</span>
+                            <span class="font-bold text-slate-900 tabular-nums shrink-0">{{ format_rupiah($item->balance) }}</span>
                         </div>
                     @endforeach
                     <div class="flex items-center justify-between py-1.5 border-b border-slate-100">

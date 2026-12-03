@@ -26,26 +26,26 @@
     </div>
 
     <!-- Summary Cards: Dipisah TA Aktif vs TA Sebelumnya + Filter Result -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase">Total Tunggakan (Hasil Filter)</span>
-            <div class="text-xl font-black text-slate-900 mt-1 font-mono">{{ format_rupiah($totalArrearsAmount) }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">{{ number_format($totalArrearsCount, 0, ',', '.') }} Lembar &bull; {{ number_format($arrearsStudentsCount, 0, ',', '.') }} Siswa</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-slate-500 uppercase">Total Tunggakan (Hasil Filter)</span>
+            <div class="text-lg font-bold text-slate-900 mt-1 tabular-nums break-words">{{ format_rupiah($totalArrearsAmount) }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ number_format($totalArrearsCount, 0, ',', '.') }} Lembar &bull; {{ number_format($arrearsStudentsCount, 0, ',', '.') }} Siswa</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs">
-            <span class="text-[11px] font-bold text-amber-700 uppercase">Tunggakan TA {{ $arrearsSplit['active_academic_year']?->name ?? 'Aktif' }}</span>
-            <div class="text-xl font-black text-amber-700 mt-1 font-mono">{{ format_rupiah($arrearsSplit['current_ay_amount']) }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">{{ number_format($arrearsSplit['current_ay_count'], 0, ',', '.') }} tagihan jatuh tempo ({{ $arrearsSplit['current_ay_students'] }} siswa)</div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-amber-700 uppercase">Tunggakan TA {{ $arrearsSplit['active_academic_year']?->name ?? 'Aktif' }}</span>
+            <div class="text-lg font-bold text-amber-700 mt-1 tabular-nums break-words">{{ format_rupiah($arrearsSplit['current_ay_amount']) }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ number_format($arrearsSplit['current_ay_count'], 0, ',', '.') }} tagihan jatuh tempo ({{ $arrearsSplit['current_ay_students'] }} siswa)</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs">
-            <span class="text-[11px] font-bold text-rose-700 uppercase">Tunggakan Tahun Sebelumnya</span>
-            <div class="text-xl font-black text-rose-700 mt-1 font-mono">{{ format_rupiah($arrearsSplit['previous_ay_amount']) }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">{{ number_format($arrearsSplit['previous_ay_count'], 0, ',', '.') }} tagihan lama ({{ $arrearsSplit['previous_ay_students'] }} siswa)</div>
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-rose-700 uppercase">Tunggakan Tahun Sebelumnya</span>
+            <div class="text-lg font-bold text-rose-700 mt-1 tabular-nums break-words">{{ format_rupiah($arrearsSplit['previous_ay_amount']) }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ number_format($arrearsSplit['previous_ay_count'], 0, ',', '.') }} tagihan lama ({{ $arrearsSplit['previous_ay_students'] }} siswa)</div>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase">Tagihan Mendatang (Belum Tempo)</span>
-            <div class="text-xl font-black text-[#0B3B6F] mt-1 font-mono">{{ format_rupiah($arrearsSplit['upcoming_amount']) }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">Bulan depan pada TA aktif</div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs min-w-0">
+            <span class="text-xs font-bold text-slate-500 uppercase">Tagihan Mendatang (Belum Tempo)</span>
+            <div class="text-lg font-bold text-[#0B3B6F] mt-1 tabular-nums break-words">{{ format_rupiah($arrearsSplit['upcoming_amount']) }}</div>
+            <div class="text-xs text-slate-500 mt-1">Bulan depan pada TA aktif</div>
         </div>
     </div>
 

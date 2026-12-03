@@ -22,11 +22,18 @@
     <style>
         :root {
             --font-sans: {!! $appSetting->activeFontStack() !!};
+            --font-mono: {!! $appSetting->activeFontStack() !!};
             --brand-sidebar: {{ $activeTheme['sidebar'] }};
             --brand-footer: {{ $activeTheme['footer'] }};
         }
         body {
             font-family: var(--font-sans) !important;
+            line-height: 1.5;
+        }
+        .font-mono {
+            font-family: var(--font-sans) !important;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
         }
         [data-density="compact"] table td,
         [data-density="compact"] table th {
@@ -50,7 +57,7 @@
     <!-- Sidebar Navigation (Deep Institutional Theme) -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
            style="background-color: var(--brand-sidebar);"
-           class="fixed inset-y-0 left-0 z-50 w-72 shrink-0 text-white flex flex-col h-full transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto border-r border-slate-800/40 shadow-2xl lg:shadow-none">
+           class="fixed inset-y-0 left-0 z-50 w-72 lg:w-64 shrink-0 text-white flex flex-col h-full transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto border-r border-slate-800/40 shadow-2xl lg:shadow-none">
 
         <!-- App Official Logo Card -->
         <div class="p-4 border-b border-white/10">
@@ -71,7 +78,7 @@
         </div>
 
         <!-- Navigation Links -->
-        <nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-1 text-xs font-semibold custom-scrollbar">
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-[13px] font-medium custom-scrollbar">
 
             <!-- Dashboard -->
             <a href="{{ route('dashboard') }}"
@@ -308,8 +315,8 @@
                         {{ mb_substr(auth()->user()->name, 0, 1) }}
                     </div>
                     <div class="min-w-0">
-                        <div class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</div>
-                        <div class="text-[10px] text-teal-300 font-semibold truncate">{{ auth()->user()->displayRoleTitle() }}</div>
+                        <div class="text-xs font-bold text-white leading-snug break-words">{{ auth()->user()->name }}</div>
+                        <div class="text-[11px] text-teal-300 font-medium leading-snug break-words">{{ auth()->user()->displayRoleTitle() }}</div>
                     </div>
                 </div>
 
@@ -329,20 +336,20 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
 
         <!-- Top Institutional Header Bar -->
-        <header class="h-16 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 z-20">
+        <header class="min-h-16 py-2 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-200 flex items-center justify-between gap-3 px-4 sm:px-6 z-20">
             <div class="flex items-center gap-3 min-w-0">
-                <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
 
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-[#0B3B6F] border border-teal-200 truncate">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-[#0B3B6F] border border-teal-200 leading-snug">
                         <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
-                        <span class="truncate">{{ auth()->user()->unit?->name ?? "{$foundationName} (Pusat Konsolidasi)" }}</span>
+                        <span>{{ auth()->user()->unit?->name ?? "{$foundationName} (Pusat Konsolidasi)" }}</span>
                     </span>
-                    <span class="text-xs text-slate-400 font-medium hidden md:inline shrink-0">&bull; TA {{ $academicYear }}</span>
+                    <span class="text-xs text-slate-500 font-medium hidden md:inline shrink-0">&bull; TA {{ $academicYear }}</span>
                 </div>
             </div>
 
@@ -364,8 +371,8 @@
         </header>
 
         <!-- Flash Messages & Main Scrollable Content -->
-        <main class="flex-1 overflow-y-auto bg-slate-50/80 p-4 sm:p-6 lg:p-8">
-            <div class="max-w-7xl mx-auto space-y-6">
+        <main class="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50/80 p-4 sm:p-6">
+            <div class="max-w-[1440px] mx-auto space-y-6">
 
                 @if(session('success'))
                     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center gap-3 shadow-sm">
